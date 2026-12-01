@@ -31,7 +31,13 @@ function storedSurveys(survey) {
     return [...new Set([survey, survey.toUpperCase(), cleanSurveyName(survey)])]
 }
 
-// Writer for the datapoints of one dataset, block by block (the chunks of the mapper): add(datapoints), close()
+// The surveys of these datapoints, as they can be stored (to refresh the cache of the Query-Engine: utils/cacheRefresh.js)
+function surveysOf(datapoints) {
+    return [...new Set(datapoints.flatMap(d => storedSurveys(d?.survey)))]
+}
+
+// Writer for the datapoints of one dataset, block by block (the chunks of the mapper): add(datapoints), close(),
+// surveys() (the surveys of the datapoints written)
 async function openDatapointsWriter(origin, { logName = origin, sqlName, replaceSurvey = false } = {}) {
     const settings = collectionSettings("orion")
     const Datapoint = collectionModel("orion")
@@ -40,6 +46,7 @@ async function openDatapointsWriter(origin, { logName = origin, sqlName, replace
     let pgCleared = false
     let surveyReplaced = false
     let count = 0
+    const surveys = new Set()
     return {
         async add(datapoints) {
             const docs = datapoints.map(d => cleanDatapoint(d, origin))
@@ -69,6 +76,11 @@ async function openDatapointsWriter(origin, { logName = origin, sqlName, replace
                 await insertToPostgre(docs, logName, sqlName, origin, "orion")
             }
             count += docs.length
+            for (const survey of surveysOf(docs))
+                surveys.add(survey)
+        },
+        surveys() {
+            return [...surveys]
         },
         async close() {
             await collector?.flush()
@@ -84,4 +96,4 @@ async function upsertDatapoints(datapoints, origin, options) {
     return writer.close()
 }
 
-module.exports = { DATAPOINT_FILTER, cleanDatapoint, openDatapointsWriter, upsertDatapoints }
+module.exports = { DATAPOINT_FILTER, cleanDatapoint, openDatapointsWriter, upsertDatapoints, surveysOf }

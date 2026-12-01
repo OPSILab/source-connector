@@ -17,6 +17,10 @@ router.get(encodeURI("/rebuild"), auth, controller.rebuildStatus)
 router.post(encodeURI("/incremental/reset"), auth, controller.resetIncremental)
 router.get(encodeURI("/incremental/reset"), auth, controller.resetIncrementalStatus)
 router.get(encodeURI("/incremental/reset/log"), auth, controller.resetIncrementalLog)
+// The Orion entities already mapped (collection "entities"): count for the logged users; empty with the management
+// password too
+router.get(encodeURI("/entities"), auth, controller.entitiesCount)
+router.delete(encodeURI("/entities"), auth, controller.deleteEntities)
 // Backups of the apiConnector data (utils/apiBackups.js): list and log for the logged users; backup, restore and
 // delete with the management password too
 router.get(encodeURI("/backups"), auth, controller.listBackups)

@@ -37,6 +37,10 @@
     "nodemon": "^3.1.10"
   },
   "overrides": {
-    "nodemon": "^3.1.10"
+    "nodemon": {
+      ".": "^3.1.10",
+      "minimatch": "^11.0.1"
+    },
+    "braces": "^3.0.3"
   }
 }

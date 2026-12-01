@@ -31,8 +31,15 @@ stub("utils/keycloak.js", {
 const written = {}
 stub("utils/datapoints.js", {
     upsertDatapoints: async () => { throw new Error("upsertDatapoints not expected (a mapID is given)") },
-    openDatapointsWriter: async url => ({ add: async rows => { written[url] = [...(written[url] || []), ...rows] }, close: async () => { } })
+    openDatapointsWriter: async url => ({
+        add: async rows => { written[url] = [...(written[url] || []), ...rows] },
+        close: async () => { },
+        surveys: () => [...new Set((written[url] || []).map(row => row.survey))]
+    })
 })
+// the cache refreshes asked to the Query-Engine (utils/cacheRefresh.js), at the end of each notification mapped
+const cacheRefreshes = []
+stub("utils/cacheRefresh.js", { refreshQueryEngineCache: async surveys => { cacheRefreshes.push(surveys) } })
 stub("utils/sourceRecords.js", { replaceRecords: async () => { throw new Error("replaceRecords not expected") } })
 stub("inputConnectors/minioConnector.js", {})
 stub("inputConnectors/orionConnector.js", {})
@@ -138,6 +145,7 @@ beforeEach(() => {
     sessions = {}
     mapperLog = []
     refreshes.length = 0
+    cacheRefreshes.length = 0
     for (const key of Object.keys(written))
         delete written[key]
 })
@@ -223,6 +231,8 @@ describe("Orion notifications while the mapper fails", () => {
         assert.deepEqual(Object.keys(written).sort(), ok.map(DATASET).sort())
         assert.deepEqual(written[DATASET("fine")].map(row => [row.value, row.fromUrl]), [[7, DATASET("fine")]])
         assert.deepEqual(entities.map(doc => doc.entityId).sort(), ok.map(name => "urn:ngsi-ld:Distribution:" + name).sort())
+        // the cache of their surveys made again by the Query-Engine: once per dataset written, never for the failed ones
+        assert.deepEqual(cacheRefreshes, ok.map(() => ["S1"]))
     })
 
     test("GET /api/queue: how many, the one being processed (its datasets, since when), the others in arrival order", async () => {

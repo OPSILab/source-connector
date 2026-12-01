@@ -7,6 +7,7 @@ const locks = require("../../utils/jobLocks")
 const managementSecret = require("../../utils/managementSecret")
 const publicConfig = require("../../utils/publicConfig")
 const apiBackups = require("../../utils/apiBackups")
+const Entity = require("../models/Entity")
 
 // The HTTP status of an error of utils/apiBackups.js
 const backupErrorStatus = error => ({ BUSY: 409, NOT_FOUND: 404, INVALID: 400 })[error?.code] || 500
@@ -129,6 +130,40 @@ module.exports = {
 
     resetIncrementalStatus: async (req, res) => {
         res.send(resetIncremental.getResetStatus())
+    },
+
+    // GET /entities: how many Orion entities are stored (the collection "entities": the ones already mapped, with their
+    // distribution as it was, to map again only the changed ones), and whether the management password is configured
+    entitiesCount: async (req, res) => {
+        try {
+            res.send({ count: await Entity.countDocuments(), secretConfigured: managementSecret.configured() })
+        }
+        catch (error) {
+            logger.error(error)
+            res.status(500).send("The entities could not be counted")
+        }
+    },
+
+    // DELETE /entities: the collection "entities" emptied - the next notification (or the recovery of the subscription)
+    // of each entity maps it again, as a new one. The datapoints / records already stored are not touched. Besides the
+    // login, the management password (X-Management-Secret): 403 without it; 409 while Orion notifications are waiting
+    // or being processed (they read and write the entities).
+    deleteEntities: async (req, res) => {
+        const refused = managementSecret.refusal(req)
+        if (refused)
+            return res.status(403).send(refused)
+        const queued = typeof service.queue == "function" ? service.queue() : 0
+        if (queued > 0)
+            return res.status(409).send(`${queued} Orion notification(s) waiting or being processed: retry when the queue is empty (GET /api/queue)`)
+        try {
+            const { deletedCount } = await Entity.deleteMany({})
+            logger.info(`Entities deleted: ${deletedCount}, by ${managementSecret.requester(req)}`)
+            res.send({ deleted: deletedCount })
+        }
+        catch (error) {
+            logger.error(error)
+            res.status(500).send("The entities could not be deleted")
+        }
     },
 
     // GET /backups: the backups of the apiConnector data (newest first), the action running or the last one, the

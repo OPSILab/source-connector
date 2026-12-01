@@ -87,8 +87,13 @@ module.exports = {
   // (utils/requestLog.js)
   // The password that the destructive operations require besides the login: the reset of the incremental APIs
   // (POST /api/incremental/reset, the frontend sends it in X-Management-Secret). Empty: those operations are disabled.
-  // Set the same value as managementSecret in the config of the Query-Engine (deletion of cache backups).
+  // Set the same value as managementSecret in the config of the Query-Engine (deletion of cache backups, cache refresh).
   managementSecret: "",
+  // After the datapoints of an Orion dataset have been written: the Query-Engine is asked to make again the cached
+  // GraphQL queries of their surveys (POST <queryEngineUrl>/cache/refresh, with managementSecret; utils/cacheRefresh.js).
+  // queryEngineUrl: the base url of its API, as the Source-Connector reaches it (e.g. http://query-engine:3001/api).
+  // Not set (or no managementSecret): off, the cache stays as it is.
+  // cacheRefresh: { queryEngineUrl: "http://localhost:3001/api", timeout: 30000 },
   // Backups of the apiConnector data (POST /api/backups, utils/apiBackups.js): in a MongoDB database of their own,
   // mongoDb (empty: "<main database>_backups"; MongoDB 4.4 or later); maxBackups: the most kept (the oldest deleted;
   // 0: no limit). Backup, restore and delete need managementSecret.

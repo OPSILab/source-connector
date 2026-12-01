@@ -14,7 +14,8 @@ const { replaceRecords } = require("../../utils/sourceRecords")
 const { createQueue } = require("../../utils/requestQueue")
 // Orion data goes to the Orion collection (collections.orion): datapoints upserted by dupl_hash (utils/datapoints.js),
 // other records replaced by dataset url (utils/sourceRecords.js)
-const { upsertDatapoints, openDatapointsWriter } = require("../../utils/datapoints")
+const { upsertDatapoints, openDatapointsWriter, surveysOf } = require("../../utils/datapoints")
+const { refreshQueryEngineCache } = require("../../utils/cacheRefresh")
 const { sleep, verifyLostSubscriptionOrion, checkMustUpdateDistributionDcatAp, fastAndPartialOrionizeEntity } = require("../../utils/common")
 const { skippingMatch } = require("../../utils/distributionCheck")
 updateJWT()
@@ -162,6 +163,7 @@ async function updateDimensions(dataToInsert) {
 // Ends when the session is completed and no part is left; throws if it ended with an error, if the mapper does not
 // know the session (restarted / expired) or does not answer for dmmSessionLostTimeoutMs, or if nothing moves for
 // dmmNoProgressTimeoutMs.
+// Returns { parts, surveys }: the parts read, the surveys of the datapoints written.
 async function readMappingSession(outputId, { downloadURL, id, sqlName }) {
   if (!outputId)
     throw new Error("The Data Model Mapper did not return a session id")
@@ -237,7 +239,7 @@ async function readMappingSession(outputId, { downloadURL, id, sqlName }) {
     await writer.close()
   else
     logger.warn(`Session ${outputId}: no datapoints in the output`)
-  return chunkIndex
+  return { parts: chunkIndex, surveys: writer?.surveys?.() || [] }
 }
 
 async function executeRequest(req, res) {
@@ -289,11 +291,14 @@ async function executeRequest(req, res) {
 
     let retry = 2;
     let correctlyInserted = false
+    let surveys = [] // of the datapoints written: their cache in the Query-Engine made again (utils/cacheRefresh.js)
     const sqlName = id + "-" + path.basename(new URL(downloadURL).pathname)
     if (!mapID) {
       const response = await httpClient.get(downloadURL);
-      if (response?.data?.data?.datapoints)
+      if (response?.data?.data?.datapoints) {
         await upsertDatapoints(response.data.data.datapoints, downloadURL, { logName: "orion-notify " + id, sqlName });
+        surveys = surveysOf(response.data.data.datapoints)
+      }
       else
         // the dataset as it is: Orion records, replaced by dataset url
         await replaceRecords(response.data, downloadURL, {
@@ -401,7 +406,7 @@ async function executeRequest(req, res) {
             );
           retry -= 2;
           try {
-            await readMappingSession(response.data?.id, { downloadURL, id, sqlName })
+            surveys = (await readMappingSession(response.data?.id, { downloadURL, id, sqlName }))?.surveys || []
             correctlyInserted = true;
           } catch (error) {
             logger.error("Error inserting datapoints:", error);
@@ -441,11 +446,15 @@ async function executeRequest(req, res) {
                   });*/
     }
     logger.info(`downloaded ${downloadURL}`);
-    if (correctlyInserted)
+    if (correctlyInserted) {
       if (mustUpdate)
         await Entity.findOneAndUpdate({ _id: existingEntity._id }, { ...ent, entityId: id })
       else if (mustDownload)
         await Entity.insertMany([{ ...ent, entityId: id }])
+      // the datapoints of these surveys changed: their cached queries made again (never fails the notification)
+      if (surveys.length)
+        await refreshQueryEngineCache(surveys)
+    }
   }
   return "OK";
 }
