@@ -18,6 +18,8 @@ const { upsertDatapoints, openDatapointsWriter, surveysOf } = require("../../uti
 const { refreshQueryEngineCache } = require("../../utils/cacheRefresh")
 const { sleep, verifyLostSubscriptionOrion, checkMustUpdateDistributionDcatAp, fastAndPartialOrionizeEntity } = require("../../utils/common")
 const { skippingMatch } = require("../../utils/distributionCheck")
+// orion.idra.enabled: the dataset of a distribution (utils/idraCatalog.js), see otherStoredDistribution
+const idraCatalog = require("../../utils/idraCatalog")
 updateJWT()
   .then((token) => {
     logger.debug("Obtained Keycloak token:", token);
@@ -33,6 +35,28 @@ require("../../inputConnectors/orionConnector");
 // orion.skippingParams: exact values, or patterns (utils/distributionCheck.skippingMatch)
 function notContainsSkippingParams(ent) {
   return skippingMatch(ent, config.orion.skippingParams, message => logger.warn(message)) === undefined
+}
+
+// With orion.idra.enabled, for a new distribution: another distribution of its dataset (according to Idra) already stored,
+// i.e. mapped successfully, { dataset, url }; else null (none stored: the first one mapped successfully will be kept;
+// or Idra cannot tell: the behaviour without Idra)
+async function otherStoredDistribution(id, downloadURL) {
+  const idra = await idraCatalog.datasetOf(downloadURL)
+  if (idra.unknown) {
+    logger.info(`Entity ${id}: dataset not known through Idra (${idra.unknown})`)
+    return null
+  }
+  const own = idraCatalog.normalizeUrl(downloadURL)
+  const urls = idra.urls.filter(url => idraCatalog.normalizeUrl(url) != own)
+  const stored = urls.length ?
+    await Entity.findOne({ $or: [{ [`${attrWithUrl}.value`]: { $in: urls } }, { [attrWithUrl]: { $in: urls } }] }) :
+    null
+  if (!stored) {
+    logger.info(`Entity ${id}: no distribution of the dataset ${idra.dataset} stored yet (Idra)`)
+    return null
+  }
+  const doc = typeof stored.toObject == "function" ? stored.toObject() : stored
+  return { dataset: idra.dataset, url: extractValue(doc, attrWithUrl) || doc.entityId }
 }
 
 function extractValue(ent, attr, nestedAttr, defaultValue) {
@@ -273,6 +297,13 @@ async function executeRequest(req, res) {
     if (!existingEntity)
       existingEntity = await Entity.findOne({ [attrWithUrl]: downloadURL })
     logger.info(`Existing entity: ${existingEntity}`);
+    if (!existingEntity && idraCatalog.isEnabled()) {
+      const other = await otherStoredDistribution(id, downloadURL)
+      if (other) {
+        logger.info(`Entity ${id}: the dataset ${other.dataset} is synchronized through ${other.url} (Idra), skipping...`)
+        continue
+      }
+    }
     let mustUpdate, mustDownload
     if (existingEntity)
       mustUpdate = checkMustUpdateDistributionDcatAp(fastAndPartialOrionizeEntity(ent), fastAndPartialOrionizeEntity(existingEntity))
@@ -406,8 +437,14 @@ async function executeRequest(req, res) {
             );
           retry -= 2;
           try {
-            surveys = (await readMappingSession(response.data?.id, { downloadURL, id, sqlName }))?.surveys || []
-            correctlyInserted = true;
+            const session = await readMappingSession(response.data?.id, { downloadURL, id, sqlName })
+            surveys = session?.surveys || []
+            if (idraCatalog.isEnabled() && !session?.parts)
+              // with Idra the first distribution of a dataset stored is the only one kept: not one without data (the
+              // metadata of an SDMX dataset, for example), tried again at its next notification
+              logger.warn(`Entity ${id}: no datapoints, not stored (orion.idra.enabled)`)
+            else
+              correctlyInserted = true;
           } catch (error) {
             logger.error("Error inserting datapoints:", error);
           }

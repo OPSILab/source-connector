@@ -1,0 +1,2511 @@
+{
+ "nodes": [
+  {
+   "federationLevel": "LEVEL_2",
+   "name": "Population by country of birth, age groups, household status and NUTS 3 region",
+   "id": "82"
+  },
+  {
+   "federationLevel": "LEVEL_2",
+   "name": "Population by country of citizenship, age groups and NUTS 3 region",
+   "id": "83"
+  },
+  {
+   "federationLevel": "LEVEL_2",
+   "name": "Population by size of the locality, housing arrangements and NUTS 3 region",
+   "id": "84"
+  },
+  {
+   "federationLevel": "LEVEL_2",
+   "name": "Population on 1 January by broad age group, sex and NUTS 3 region",
+   "id": "89"
+  },
+  {
+   "federationLevel": "LEVEL_2",
+   "name": "Population on 1 January by age group, sex and NUTS 3 region",
+   "id": "90"
+  },
+  {
+   "federationLevel": "LEVEL_2",
+   "name": "Farms and hectares by crops, utilised agricultural area, economic size of the farm and NUTS 2 region",
+   "id": "94"
+  },
+  {
+   "federationLevel": "LEVEL_2",
+   "name": "Individuals who used the internet for interaction with public authorities",
+   "id": "99"
+  },
+  {
+   "federationLevel": "LEVEL_2",
+   "name": "Households with access to the internet at home",
+   "id": "100"
+  },
+  {
+   "federationLevel": "LEVEL_2",
+   "name": "Individuals who used the internet, frequency of use and activities",
+   "id": "101"
+  },
+  {
+   "federationLevel": "LEVEL_2",
+   "name": "Employment (thousand persons) by NUTS 3 region",
+   "id": "102"
+  },
+  {
+   "federationLevel": "LEVEL_2",
+   "name": "Gross domestic product (GDP) at current market prices by NUTS 3 region",
+   "id": "103"
+  },
+  {
+   "federationLevel": "LEVEL_2",
+   "name": "Gross value added at basic prices by NUTS 3 region",
+   "id": "104"
+  },
+  {
+   "federationLevel": "LEVEL_2",
+   "name": "Cooling and heating degree days by NUTS 3 region - annual data",
+   "id": "106"
+  },
+  {
+   "federationLevel": "LEVEL_2",
+   "name": "Patent applications to the EPO by country of applicants and inventors (2004 and onwards)",
+   "id": "107"
+  },
+  {
+   "federationLevel": "LEVEL_2",
+   "name": "GERD by sector of performance and NUTS 2 region",
+   "id": "108"
+  },
+  {
+   "federationLevel": "LEVEL_2",
+   "name": "National road freight transport by region of loading (NUTS 3) and type of goods (t) - annual data (from 2008 onwards)",
+   "id": "109"
+  },
+  {
+   "federationLevel": "LEVEL_2",
+   "name": "National road freight transport by region of unloading (NUTS 3) and type of goods (t) - annual data (from 2008 onwards)",
+   "id": "110"
+  },
+  {
+   "federationLevel": "LEVEL_2",
+   "name": "Stock of electric vehicles by category and NUTS 2 region",
+   "id": "111"
+  },
+  {
+   "federationLevel": "LEVEL_2",
+   "name": "Railway transport - national and international railway passengers transport by embarking/disembarking NUTS 2 region",
+   "id": "112"
+  },
+  {
+   "federationLevel": "LEVEL_2",
+   "name": "Nominal Labour productivity by NUTS 3 region",
+   "id": "118"
+  }
+ ],
+ "results": [
+  {
+   "id": "gerd-suoritustason-mukaan-ja-00ab6ea392ac-108",
+   "identifier": "rd_e_gerdreg",
+   "otherIdentifier": [
+    "https://doi.org/10.2908/RD_E_GERDREG"
+   ],
+   "landingPage": "https://ec.europa.eu/eurostat/databrowser/product/page/rd_e_gerdreg",
+   "nodeID": "108",
+   "nodeName": "GERD by sector of performance and NUTS 2 region",
+   "updateDate": "2026-09-29T00:00:00Z",
+   "title": "GERD suoritustason mukaan ja NUTS 2 -alueittain",
+   "distributions": [
+    {
+     "id": "56ee5416-0c38-427e-b2b9-64b2aa3f5997",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/rd_e_gerdreg?format=SDMX-CSV&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/rd_e_gerdreg?format=SDMX-CSV&compressed=true",
+     "format": "CSV",
+     "mediaType": "text/csv",
+     "byteSize": "2118666",
+     "title": "Download dataset in SDMX-CSV format",
+     "distributionDetails": [
+      {
+       "distributionId": "56ee5416-0c38-427e-b2b9-64b2aa3f5997",
+       "nodeId": "108",
+       "title": "Download dataset in SDMX-CSV format",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "aedad3f9-83fa-4b41-be27-9302a6b2b103",
+     "accessURL": "https://ec.europa.eu/eurostat/databrowser/view/rd_e_gerdreg/default/table",
+     "downloadURL": "https://ec.europa.eu/eurostat/databrowser/view/rd_e_gerdreg/default/table",
+     "format": "HTML",
+     "mediaType": "text/html",
+     "byteSize": "",
+     "title": "Table, graphs and map visualizations are also available.",
+     "distributionDetails": [
+      {
+       "distributionId": "aedad3f9-83fa-4b41-be27-9302a6b2b103",
+       "nodeId": "108",
+       "title": "Table, graphs and map visualizations are also available.",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "c03a7cc1-204b-4c72-9f31-288c4265fa5f",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/rd_e_gerdreg?format=sdmx_2.1_structured&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/rd_e_gerdreg?format=sdmx_2.1_structured&compressed=true",
+     "format": "XML",
+     "mediaType": "application/xml",
+     "byteSize": "1659321",
+     "title": "Download dataset in SDMX 2.1 format",
+     "distributionDetails": [
+      {
+       "distributionId": "c03a7cc1-204b-4c72-9f31-288c4265fa5f",
+       "nodeId": "108",
+       "title": "Download dataset in SDMX 2.1 format",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "cdd94f6d-80f2-45d9-add2-0eba18b43a88",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/dataflow/ESTAT/rd_e_gerdreg?references=descendants&detail=referencepartial&format=sdmx_2.1_generic&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/dataflow/ESTAT/rd_e_gerdreg?references=descendants&detail=referencepartial&format=sdmx_2.1_generic&compressed=true",
+     "format": "XML",
+     "mediaType": "application/xml",
+     "byteSize": "24359",
+     "title": "Download metadata in SDMX 2.1 format",
+     "distributionDetails": [
+      {
+       "distributionId": "cdd94f6d-80f2-45d9-add2-0eba18b43a88",
+       "nodeId": "108",
+       "title": "Download metadata in SDMX 2.1 format",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "d2cc53c1-52a2-4d60-9225-d0b2efbc987b",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/rd_e_gerdreg?format=tsv&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/rd_e_gerdreg?format=tsv&compressed=true",
+     "format": "TSV",
+     "mediaType": "text/tab-separated-values",
+     "byteSize": "1066456",
+     "title": "Download dataset in TSV format",
+     "distributionDetails": [
+      {
+       "distributionId": "d2cc53c1-52a2-4d60-9225-d0b2efbc987b",
+       "nodeId": "108",
+       "title": "Download dataset in TSV format",
+       "language": "en"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "nuts-3-09cd07fba8d8-82",
+   "identifier": "cens_21cobhs_r3",
+   "otherIdentifier": [
+    "https://doi.org/10.2908/CENS_21COBHS_R3"
+   ],
+   "landingPage": "https://ec.europa.eu/eurostat/databrowser/product/page/cens_21cobhs_r3",
+   "nodeID": "82",
+   "nodeName": "Population by country of birth, age groups, household status and NUTS 3 region",
+   "updateDate": "2025-05-21T00:00:00Z",
+   "title": "Населення за країнами народження, віковими групами, статусом домогосподарства та регіонами NUTS 3",
+   "distributions": [
+    {
+     "id": "0194c4cc-f8e4-48a9-9686-c3623a3807f6",
+     "accessURL": "https://ec.europa.eu/eurostat/databrowser/view/cens_21cobhs_r3/default/table",
+     "downloadURL": "https://ec.europa.eu/eurostat/databrowser/view/cens_21cobhs_r3/default/table",
+     "format": "HTML",
+     "mediaType": "text/html",
+     "byteSize": "",
+     "title": "Tabel, grafieken en kaartvisualisaties zijn ook beschikbaar.",
+     "distributionDetails": [
+      {
+       "distributionId": "0194c4cc-f8e4-48a9-9686-c3623a3807f6",
+       "nodeId": "82",
+       "title": "Table, graphs and map visualizations are also available.",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "17261d2c-2628-46f3-9fd0-80d1ce932d23",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/dataflow/ESTAT/cens_21cobhs_r3?references=descendants&detail=referencepartial&format=sdmx_2.1_generic&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/dataflow/ESTAT/cens_21cobhs_r3?references=descendants&detail=referencepartial&format=sdmx_2.1_generic&compressed=true",
+     "format": "XML",
+     "mediaType": "application/xml",
+     "byteSize": "53325",
+     "title": "Metadaten im SDMX 2.1 Format herunterladen",
+     "distributionDetails": [
+      {
+       "distributionId": "17261d2c-2628-46f3-9fd0-80d1ce932d23",
+       "nodeId": "82",
+       "title": "Download metadata in SDMX 2.1 format",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "a1b0fd09-264c-465f-a1fc-2556fff18de5",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/cens_21cobhs_r3?format=sdmx_2.1_structured&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/cens_21cobhs_r3?format=sdmx_2.1_structured&compressed=true",
+     "format": "XML",
+     "mediaType": "application/xml",
+     "byteSize": "38729919",
+     "title": "Τηλεφόρτωση συνόλου δεδομένων σε μορφότυπο SDMX 2.1",
+     "distributionDetails": [
+      {
+       "distributionId": "a1b0fd09-264c-465f-a1fc-2556fff18de5",
+       "nodeId": "82",
+       "title": "Download dataset in SDMX 2.1 format",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "da65d2ee-e502-4312-8139-e589d1500bd1",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/cens_21cobhs_r3?format=tsv&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/cens_21cobhs_r3?format=tsv&compressed=true",
+     "format": "TSV",
+     "mediaType": "text/tab-separated-values",
+     "byteSize": "31740681",
+     "title": "Pobierz zestaw danych w formacie TSV",
+     "distributionDetails": [
+      {
+       "distributionId": "da65d2ee-e502-4312-8139-e589d1500bd1",
+       "nodeId": "82",
+       "title": "Download dataset in TSV format",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "db1a72f7-cd7b-487f-b600-d67215822660",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/cens_21cobhs_r3?format=SDMX-CSV&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/cens_21cobhs_r3?format=SDMX-CSV&compressed=true",
+     "format": "CSV",
+     "mediaType": "text/csv",
+     "byteSize": "35287056",
+     "title": "Ladda ner dataset i SDMX-CSV-format",
+     "distributionDetails": [
+      {
+       "distributionId": "db1a72f7-cd7b-487f-b600-d67215822660",
+       "nodeId": "82",
+       "title": "Download dataset in SDMX-CSV format",
+       "language": "en"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "prebivalstvo-na-dan-1-70709dc61952-90",
+   "identifier": "demo_r_pjangrp3",
+   "otherIdentifier": [
+    "https://doi.org/10.2908/DEMO_R_PJANGRP3"
+   ],
+   "landingPage": "https://ec.europa.eu/eurostat/databrowser/product/page/demo_r_pjangrp3",
+   "nodeID": "90",
+   "nodeName": "Population on 1 January by age group, sex and NUTS 3 region",
+   "updateDate": "2026-11-19T00:00:00Z",
+   "title": "Befolkningen den 1 januari efter åldersgrupp, kön och Nuts 3-region",
+   "distributions": [
+    {
+     "id": "f792cbc7-515d-4fb7-a6d4-42ef3f7378ec",
+     "accessURL": "https://ec.europa.eu/eurostat/databrowser/view/demo_r_pjangrp3/default/table",
+     "downloadURL": "",
+     "format": "http://publications.europa.eu/resource/authority/file-type/HTML",
+     "mediaType": "http://www.iana.org/assignments/media-types/text/html",
+     "byteSize": "",
+     "title": "Table, graphs and map visualizations are also available.",
+     "distributionDetails": [
+      {
+       "distributionId": "f792cbc7-515d-4fb7-a6d4-42ef3f7378ec",
+       "nodeId": "90",
+       "title": "Table, graphs and map visualizations are also available.",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "3ed27e1e-73b0-4732-8bdb-19ed8a3a3b4e",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/demo_r_pjangrp3?format=SDMX-CSV&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/demo_r_pjangrp3?format=SDMX-CSV&compressed=true",
+     "format": "http://publications.europa.eu/resource/authority/file-type/CSV",
+     "mediaType": "http://www.iana.org/assignments/media-types/text/csv",
+     "byteSize": "9578051",
+     "title": "Download dataset in SDMX-CSV format",
+     "distributionDetails": [
+      {
+       "distributionId": "3ed27e1e-73b0-4732-8bdb-19ed8a3a3b4e",
+       "nodeId": "90",
+       "title": "Download dataset in SDMX-CSV format",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "50fd2c56-0343-41a3-a5bc-900306b990a6",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/demo_r_pjangrp3?format=tsv&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/demo_r_pjangrp3?format=tsv&compressed=true",
+     "format": "http://publications.europa.eu/resource/authority/file-type/TSV",
+     "mediaType": "http://www.iana.org/assignments/media-types/text/tab-separated-values",
+     "byteSize": "4435878",
+     "title": "Download dataset in TSV format",
+     "distributionDetails": [
+      {
+       "distributionId": "50fd2c56-0343-41a3-a5bc-900306b990a6",
+       "nodeId": "90",
+       "title": "Download dataset in TSV format",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "4e951ac9-4411-4088-b5f2-2fc66284e4e5",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/demo_r_pjangrp3?format=sdmx_2.1_structured&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/demo_r_pjangrp3?format=sdmx_2.1_structured&compressed=true",
+     "format": "http://publications.europa.eu/resource/authority/file-type/XML",
+     "mediaType": "http://www.iana.org/assignments/media-types/application/xml",
+     "byteSize": "7201302",
+     "title": "Download dataset in SDMX 2.1 format",
+     "distributionDetails": [
+      {
+       "distributionId": "4e951ac9-4411-4088-b5f2-2fc66284e4e5",
+       "nodeId": "90",
+       "title": "Download dataset in SDMX 2.1 format",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "e79ef37c-1dea-46d0-a6ec-3e534c87c42a",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/dataflow/ESTAT/demo_r_pjangrp3?references=descendants&detail=referencepartial&format=sdmx_2.1_generic&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/dataflow/ESTAT/demo_r_pjangrp3?references=descendants&detail=referencepartial&format=sdmx_2.1_generic&compressed=true",
+     "format": "http://publications.europa.eu/resource/authority/file-type/XML",
+     "mediaType": "http://www.iana.org/assignments/media-types/application/xml",
+     "byteSize": "79054",
+     "title": "Download metadata in SDMX 2.1 format",
+     "distributionDetails": [
+      {
+       "distributionId": "e79ef37c-1dea-46d0-a6ec-3e534c87c42a",
+       "nodeId": "90",
+       "title": "Download metadata in SDMX 2.1 format",
+       "language": "en"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "populacao-em-1-de-f7c5b0b802ed-89",
+   "identifier": "demo_r_pjanaggr3",
+   "otherIdentifier": [
+    "https://doi.org/10.2908/DEMO_R_PJANAGGR3"
+   ],
+   "landingPage": "https://ec.europa.eu/eurostat/databrowser/product/page/demo_r_pjanaggr3",
+   "nodeID": "89",
+   "nodeName": "Population on 1 January by broad age group, sex and NUTS 3 region",
+   "updateDate": "2026-11-19T00:00:00Z",
+   "title": "Πληθυσμός την 1η Ιανουαρίου ανά ευρεία ηλικιακή ομάδα, φύλο και περιφέρεια NUTS 3",
+   "distributions": [
+    {
+     "id": "b0d8ebcf-df14-4d5c-9963-ff081aeda2a0",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/demo_r_pjanaggr3?format=tsv&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/demo_r_pjanaggr3?format=tsv&compressed=true",
+     "format": "http://publications.europa.eu/resource/authority/file-type/TSV",
+     "mediaType": "http://www.iana.org/assignments/media-types/text/tab-separated-values",
+     "byteSize": "2019931",
+     "title": "Download dataset in TSV format",
+     "distributionDetails": [
+      {
+       "distributionId": "b0d8ebcf-df14-4d5c-9963-ff081aeda2a0",
+       "nodeId": "89",
+       "title": "Download dataset in TSV format",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "7f983709-cc90-48c0-aa2e-f929928fa6de",
+     "accessURL": "https://ec.europa.eu/eurostat/databrowser/view/demo_r_pjanaggr3/default/table",
+     "downloadURL": "",
+     "format": "http://publications.europa.eu/resource/authority/file-type/HTML",
+     "mediaType": "http://www.iana.org/assignments/media-types/text/html",
+     "byteSize": "",
+     "title": "Tabellen, Grafiken und geografische Darstellungen sind ebenfalls verfügbar.",
+     "distributionDetails": [
+      {
+       "distributionId": "7f983709-cc90-48c0-aa2e-f929928fa6de",
+       "nodeId": "89",
+       "title": "Table, graphs and map visualizations are also available.",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "45f5bc99-f087-4aaa-916e-6f2f50896c87",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/dataflow/ESTAT/demo_r_pjanaggr3?references=descendants&detail=referencepartial&format=sdmx_2.1_generic&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/dataflow/ESTAT/demo_r_pjanaggr3?references=descendants&detail=referencepartial&format=sdmx_2.1_generic&compressed=true",
+     "format": "http://publications.europa.eu/resource/authority/file-type/XML",
+     "mediaType": "http://www.iana.org/assignments/media-types/application/xml",
+     "byteSize": "80543",
+     "title": "Download metadata in SDMX 2.1 format",
+     "distributionDetails": [
+      {
+       "distributionId": "45f5bc99-f087-4aaa-916e-6f2f50896c87",
+       "nodeId": "89",
+       "title": "Download metadata in SDMX 2.1 format",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "7f144387-1a4f-45f8-8f13-9b34decbfbc4",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/demo_r_pjanaggr3?format=sdmx_2.1_structured&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/demo_r_pjanaggr3?format=sdmx_2.1_structured&compressed=true",
+     "format": "http://publications.europa.eu/resource/authority/file-type/XML",
+     "mediaType": "http://www.iana.org/assignments/media-types/application/xml",
+     "byteSize": "3282358",
+     "title": "Download dataset in SDMX 2.1 format",
+     "distributionDetails": [
+      {
+       "distributionId": "7f144387-1a4f-45f8-8f13-9b34decbfbc4",
+       "nodeId": "89",
+       "title": "Download dataset in SDMX 2.1 format",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "537c9ad5-ebff-4713-8160-a1fa1254210a",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/demo_r_pjanaggr3?format=SDMX-CSV&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/demo_r_pjanaggr3?format=SDMX-CSV&compressed=true",
+     "format": "http://publications.europa.eu/resource/authority/file-type/CSV",
+     "mediaType": "http://www.iana.org/assignments/media-types/text/csv",
+     "byteSize": "4454258",
+     "title": "Download dataset in SDMX-CSV format",
+     "distributionDetails": [
+      {
+       "distributionId": "537c9ad5-ebff-4713-8160-a1fa1254210a",
+       "nodeId": "89",
+       "title": "Download dataset in SDMX-CSV format",
+       "language": "en"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hogares-con-acceso-a-b00f407927aa-100",
+   "identifier": "isoc_r_iacc_h",
+   "otherIdentifier": [
+    "https://doi.org/10.2908/ISOC_R_IACC_H"
+   ],
+   "landingPage": "https://ec.europa.eu/eurostat/databrowser/product/page/isoc_r_iacc_h",
+   "nodeID": "100",
+   "nodeName": "Households with access to the internet at home",
+   "updateDate": "2026-06-25T00:00:00Z",
+   "title": "Hogares con acceso a internet en casa",
+   "distributions": [
+    {
+     "id": "499e974d-4b85-4820-b994-56e2e8d31128",
+     "accessURL": "https://ec.europa.eu/eurostat/databrowser/view/isoc_r_iacc_h/default/table",
+     "downloadURL": "https://ec.europa.eu/eurostat/databrowser/view/isoc_r_iacc_h/default/table",
+     "format": "HTML",
+     "mediaType": "text/html",
+     "byteSize": "",
+     "title": "It-tabella, il-graffs u l-viżwalizzazzjonijiet tal-mapep huma disponibbli wkoll.",
+     "distributionDetails": [
+      {
+       "distributionId": "499e974d-4b85-4820-b994-56e2e8d31128",
+       "nodeId": "100",
+       "title": "Table, graphs and map visualizations are also available.",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "8cfb582f-8f59-4881-8855-67f9820fe134",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/isoc_r_iacc_h?format=tsv&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/isoc_r_iacc_h?format=tsv&compressed=true",
+     "format": "TSV",
+     "mediaType": "text/tab-separated-values",
+     "byteSize": "15358",
+     "title": "Niżżel is-sett tad-data fil-format TSV",
+     "distributionDetails": [
+      {
+       "distributionId": "8cfb582f-8f59-4881-8855-67f9820fe134",
+       "nodeId": "100",
+       "title": "Download dataset in TSV format",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "bd015120-4d6a-45dc-b552-6be14c72c2ce",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/isoc_r_iacc_h?format=SDMX-CSV&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/isoc_r_iacc_h?format=SDMX-CSV&compressed=true",
+     "format": "CSV",
+     "mediaType": "text/csv",
+     "byteSize": "34079",
+     "title": "Τηλεφόρτωση συνόλου δεδομένων σε μορφότυπο SDMX-CSV",
+     "distributionDetails": [
+      {
+       "distributionId": "bd015120-4d6a-45dc-b552-6be14c72c2ce",
+       "nodeId": "100",
+       "title": "Download dataset in SDMX-CSV format",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "c5eff843-4b4e-480c-85e2-b3a69796da73",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/dataflow/ESTAT/isoc_r_iacc_h?references=descendants&detail=referencepartial&format=sdmx_2.1_generic&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/dataflow/ESTAT/isoc_r_iacc_h?references=descendants&detail=referencepartial&format=sdmx_2.1_generic&compressed=true",
+     "format": "XML",
+     "mediaType": "application/xml",
+     "byteSize": "16585",
+     "title": "Preuzimanje metapodataka u formatu SDMX 2.1",
+     "distributionDetails": [
+      {
+       "distributionId": "c5eff843-4b4e-480c-85e2-b3a69796da73",
+       "nodeId": "100",
+       "title": "Download metadata in SDMX 2.1 format",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "d837cf49-2d1e-484f-9c8b-8b5575d6a493",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/isoc_r_iacc_h?format=sdmx_2.1_structured&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/isoc_r_iacc_h?format=sdmx_2.1_structured&compressed=true",
+     "format": "XML",
+     "mediaType": "application/xml",
+     "byteSize": "26555",
+     "title": "Andmestiku allalaadimine SDMX 2.1 vormingus",
+     "distributionDetails": [
+      {
+       "distributionId": "d837cf49-2d1e-484f-9c8b-8b5575d6a493",
+       "nodeId": "100",
+       "title": "Download dataset in SDMX 2.1 format",
+       "language": "en"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "daoine-aonair-a-dusaid-305a43edaae9-101",
+   "identifier": "isoc_r_iuse_i",
+   "otherIdentifier": [
+    "https://doi.org/10.2908/ISOC_R_IUSE_I"
+   ],
+   "landingPage": "https://ec.europa.eu/eurostat/databrowser/product/page/isoc_r_iuse_i",
+   "nodeID": "101",
+   "nodeName": "Individuals who used the internet, frequency of use and activities",
+   "updateDate": "2026-04-17T00:00:00Z",
+   "title": "Daoine aonair a d’úsáid an t-idirlíon, minicíocht na húsáide agus gníomhaíochtaí",
+   "distributions": [
+    {
+     "id": "2bf67067-5d06-4c26-945f-ac48f0fa889a",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/isoc_r_iuse_i?format=sdmx_2.1_structured&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/isoc_r_iuse_i?format=sdmx_2.1_structured&compressed=true",
+     "format": "XML",
+     "mediaType": "application/xml",
+     "byteSize": "293792",
+     "title": "Download dataset in SDMX 2.1 format",
+     "distributionDetails": [
+      {
+       "distributionId": "2bf67067-5d06-4c26-945f-ac48f0fa889a",
+       "nodeId": "101",
+       "title": "Download dataset in SDMX 2.1 format",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "5b3c370a-f2e9-40dc-bc5a-44907d4b7867",
+     "accessURL": "https://ec.europa.eu/eurostat/databrowser/view/isoc_r_iuse_i/default/table",
+     "downloadURL": "https://ec.europa.eu/eurostat/databrowser/view/isoc_r_iuse_i/default/table",
+     "format": "HTML",
+     "mediaType": "text/html",
+     "byteSize": "",
+     "title": "Tá léirithe tábla, graif agus léarscáile ar fáil freisin.",
+     "distributionDetails": [
+      {
+       "distributionId": "5b3c370a-f2e9-40dc-bc5a-44907d4b7867",
+       "nodeId": "101",
+       "title": "Table, graphs and map visualizations are also available.",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "8d598407-6289-42ed-a749-9505354ffe5f",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/dataflow/ESTAT/isoc_r_iuse_i?references=descendants&detail=referencepartial&format=sdmx_2.1_generic&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/dataflow/ESTAT/isoc_r_iuse_i?references=descendants&detail=referencepartial&format=sdmx_2.1_generic&compressed=true",
+     "format": "XML",
+     "mediaType": "application/xml",
+     "byteSize": "17728",
+     "title": "Download metadata in SDMX 2.1 formaat",
+     "distributionDetails": [
+      {
+       "distributionId": "8d598407-6289-42ed-a749-9505354ffe5f",
+       "nodeId": "101",
+       "title": "Download metadata in SDMX 2.1 format",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "90210610-1a4e-4e5f-8d3d-d271331dab9d",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/dataflow/ESTAT/isoc_r_iuse_i?references=descendants&detail=referencepartial&format=sdmx_2.1_generic&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/dataflow/ESTAT/isoc_r_iuse_i?references=descendants&detail=referencepartial&format=sdmx_2.1_generic&compressed=true",
+     "format": "XML",
+     "mediaType": "application/xml",
+     "byteSize": "17728",
+     "title": "Download metadata in SDMX 2.1 format",
+     "distributionDetails": [
+      {
+       "distributionId": "90210610-1a4e-4e5f-8d3d-d271331dab9d",
+       "nodeId": "101",
+       "title": "Download metadata in SDMX 2.1 format",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "b13edfa1-e5d9-495b-ba6e-adbd4a37095c",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/isoc_r_iuse_i?format=tsv&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/isoc_r_iuse_i?format=tsv&compressed=true",
+     "format": "TSV",
+     "mediaType": "text/tab-separated-values",
+     "byteSize": "180811",
+     "title": "Download dataset in TSV format",
+     "distributionDetails": [
+      {
+       "distributionId": "b13edfa1-e5d9-495b-ba6e-adbd4a37095c",
+       "nodeId": "101",
+       "title": "Download dataset in TSV format",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "b6fb788e-118f-4967-a629-2f5e5aeb9b70",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/isoc_r_iuse_i?format=tsv&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/isoc_r_iuse_i?format=tsv&compressed=true",
+     "format": "TSV",
+     "mediaType": "text/tab-separated-values",
+     "byteSize": "180811",
+     "title": "Andmestiku allalaadimine TSV-vormingus",
+     "distributionDetails": [
+      {
+       "distributionId": "b6fb788e-118f-4967-a629-2f5e5aeb9b70",
+       "nodeId": "101",
+       "title": "Download dataset in TSV format",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "c0144f7a-f7a4-45a3-8fd4-871fb4366398",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/isoc_r_iuse_i?format=SDMX-CSV&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/isoc_r_iuse_i?format=SDMX-CSV&compressed=true",
+     "format": "CSV",
+     "mediaType": "text/csv",
+     "byteSize": "391351",
+     "title": "Pobierz zestaw danych w formacie SDMX-CSV",
+     "distributionDetails": [
+      {
+       "distributionId": "c0144f7a-f7a4-45a3-8fd4-871fb4366398",
+       "nodeId": "101",
+       "title": "Download dataset in SDMX-CSV format",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "c57cef40-5ac7-4236-af74-b0b660006551",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/isoc_r_iuse_i?format=sdmx_2.1_structured&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/isoc_r_iuse_i?format=sdmx_2.1_structured&compressed=true",
+     "format": "XML",
+     "mediaType": "application/xml",
+     "byteSize": "293792",
+     "title": "Adatkészlet letöltése SDMX 2.1 formátumban",
+     "distributionDetails": [
+      {
+       "distributionId": "c57cef40-5ac7-4236-af74-b0b660006551",
+       "nodeId": "101",
+       "title": "Download dataset in SDMX 2.1 format",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "d7fa517f-9f64-40a4-9811-41db283e15b6",
+     "accessURL": "https://ec.europa.eu/eurostat/databrowser/view/isoc_r_iuse_i/default/table",
+     "downloadURL": "https://ec.europa.eu/eurostat/databrowser/view/isoc_r_iuse_i/default/table",
+     "format": "HTML",
+     "mediaType": "text/html",
+     "byteSize": "",
+     "title": "Tabellen, Grafiken und geografische Darstellungen sind ebenfalls verfügbar.",
+     "distributionDetails": [
+      {
+       "distributionId": "d7fa517f-9f64-40a4-9811-41db283e15b6",
+       "nodeId": "101",
+       "title": "Table, graphs and map visualizations are also available.",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "fdde02a8-db07-462d-9230-6aaa73995908",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/isoc_r_iuse_i?format=SDMX-CSV&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/isoc_r_iuse_i?format=SDMX-CSV&compressed=true",
+     "format": "CSV",
+     "mediaType": "text/csv",
+     "byteSize": "391351",
+     "title": "Download dataset in SDMX-CSV format",
+     "distributionDetails": [
+      {
+       "distributionId": "fdde02a8-db07-462d-9230-6aaa73995908",
+       "nodeId": "101",
+       "title": "Download dataset in SDMX-CSV format",
+       "language": "en"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "uzimtumas-tukst-asmenu-pagal-293585a16d3b-102",
+   "identifier": "nama_10r_3empers",
+   "otherIdentifier": [
+    "https://doi.org/10.2908/NAMA_10R_3EMPERS"
+   ],
+   "landingPage": "https://ec.europa.eu/eurostat/databrowser/product/page/nama_10r_3empers",
+   "nodeID": "102",
+   "nodeName": "Employment (thousand persons) by NUTS 3 region",
+   "updateDate": "2026-07-31T00:00:00Z",
+   "title": "Užimtumas (tūkst. asmenų) pagal NUTS 3 lygio regionus",
+   "distributions": [
+    {
+     "id": "858308d8-80f9-4676-8d55-7bf2f37a7d58",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/nama_10r_3empers?format=tsv&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/nama_10r_3empers?format=tsv&compressed=true",
+     "format": "TSV",
+     "mediaType": "text/tab-separated-values",
+     "byteSize": "2777607",
+     "title": "Stiahnuť súbor údajov vo formáte TSV",
+     "distributionDetails": [
+      {
+       "distributionId": "858308d8-80f9-4676-8d55-7bf2f37a7d58",
+       "nodeId": "102",
+       "title": "Download dataset in TSV format",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "890f69f9-2218-4b34-890c-9bde20508ce9",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/nama_10r_3empers?format=sdmx_2.1_structured&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/nama_10r_3empers?format=sdmx_2.1_structured&compressed=true",
+     "format": "XML",
+     "mediaType": "application/xml",
+     "byteSize": "5601202",
+     "title": "Lejupielādējiet datu kopu SDMX 2.1 formātā",
+     "distributionDetails": [
+      {
+       "distributionId": "890f69f9-2218-4b34-890c-9bde20508ce9",
+       "nodeId": "102",
+       "title": "Download dataset in SDMX 2.1 format",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "9f9f959a-9d67-490f-a947-aaba82043720",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/dataflow/ESTAT/nama_10r_3empers?references=descendants&detail=referencepartial&format=sdmx_2.1_generic&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/dataflow/ESTAT/nama_10r_3empers?references=descendants&detail=referencepartial&format=sdmx_2.1_generic&compressed=true",
+     "format": "XML",
+     "mediaType": "application/xml",
+     "byteSize": "51054",
+     "title": "Descărcați metadatele în format SDMX 2.1",
+     "distributionDetails": [
+      {
+       "distributionId": "9f9f959a-9d67-490f-a947-aaba82043720",
+       "nodeId": "102",
+       "title": "Download metadata in SDMX 2.1 format",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "b3b2e555-a285-479b-a572-ed80d62c7f99",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/nama_10r_3empers?format=SDMX-CSV&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/nama_10r_3empers?format=SDMX-CSV&compressed=true",
+     "format": "CSV",
+     "mediaType": "text/csv",
+     "byteSize": "7622769",
+     "title": "Descărcați setul de date în format SDMX-CSV",
+     "distributionDetails": [
+      {
+       "distributionId": "b3b2e555-a285-479b-a572-ed80d62c7f99",
+       "nodeId": "102",
+       "title": "Download dataset in SDMX-CSV format",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "c4b7ba36-ca77-4a4b-9f71-432a74d6a650",
+     "accessURL": "https://ec.europa.eu/eurostat/databrowser/view/nama_10r_3empers/default/table",
+     "downloadURL": "https://ec.europa.eu/eurostat/databrowser/view/nama_10r_3empers/default/table",
+     "format": "HTML",
+     "mediaType": "text/html",
+     "byteSize": "",
+     "title": "Ir pieejamas arī tabulas, grafiki un karšu vizualizācijas.",
+     "distributionDetails": [
+      {
+       "distributionId": "c4b7ba36-ca77-4a4b-9f71-432a74d6a650",
+       "nodeId": "102",
+       "title": "Table, graphs and map visualizations are also available.",
+       "language": "en"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "prodott-domestiku-gross-pdg-c93a3ca9e4bf-103",
+   "identifier": "nama_10r_3gdp",
+   "otherIdentifier": [
+    "https://doi.org/10.2908/NAMA_10R_3GDP"
+   ],
+   "landingPage": "https://ec.europa.eu/eurostat/databrowser/product/page/nama_10r_3gdp",
+   "nodeID": "103",
+   "nodeName": "Gross domestic product (GDP) at current market prices by NUTS 3 region",
+   "updateDate": "2026-02-10T00:00:00Z",
+   "title": "Prodott domestiku gross (PDG) bil-prezzijiet attwali tas-suq skont ir-reġjun NUTS 3",
+   "distributions": [
+    {
+     "id": "1183aa2c-84a4-4152-9021-e08ffa7f33ff",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/nama_10r_3gdp?format=tsv&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/nama_10r_3gdp?format=tsv&compressed=true",
+     "format": "TSV",
+     "mediaType": "text/tab-separated-values",
+     "byteSize": "743572",
+     "title": "Download dataset in TSV format",
+     "distributionDetails": [
+      {
+       "distributionId": "1183aa2c-84a4-4152-9021-e08ffa7f33ff",
+       "nodeId": "103",
+       "title": "Download dataset in TSV format",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "3e5d07f2-2170-41b6-9800-373fbe3f2fa6",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/nama_10r_3gdp?format=sdmx_2.1_structured&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/nama_10r_3gdp?format=sdmx_2.1_structured&compressed=true",
+     "format": "XML",
+     "mediaType": "application/xml",
+     "byteSize": "1320246",
+     "title": "Download dataset in SDMX 2.1 format",
+     "distributionDetails": [
+      {
+       "distributionId": "3e5d07f2-2170-41b6-9800-373fbe3f2fa6",
+       "nodeId": "103",
+       "title": "Download dataset in SDMX 2.1 format",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "73ce2ab2-fd9c-41d4-94ac-9df1abc10ab0",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/dataflow/ESTAT/nama_10r_3gdp?references=descendants&detail=referencepartial&format=sdmx_2.1_generic&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/dataflow/ESTAT/nama_10r_3gdp?references=descendants&detail=referencepartial&format=sdmx_2.1_generic&compressed=true",
+     "format": "XML",
+     "mediaType": "application/xml",
+     "byteSize": "53175",
+     "title": "Lataa metatiedot SDMX 2.1 -muodossa",
+     "distributionDetails": [
+      {
+       "distributionId": "73ce2ab2-fd9c-41d4-94ac-9df1abc10ab0",
+       "nodeId": "103",
+       "title": "Download metadata in SDMX 2.1 format",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "9eee39ee-8a5e-48d1-96aa-b866512b4263",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/nama_10r_3gdp?format=tsv&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/nama_10r_3gdp?format=tsv&compressed=true",
+     "format": "TSV",
+     "mediaType": "text/tab-separated-values",
+     "byteSize": "743572",
+     "title": "Lataa aineisto TSV-muodossa",
+     "distributionDetails": [
+      {
+       "distributionId": "9eee39ee-8a5e-48d1-96aa-b866512b4263",
+       "nodeId": "103",
+       "title": "Download dataset in TSV format",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "b169ddda-125c-41f2-b56f-12b865c7f4ce",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/nama_10r_3gdp?format=sdmx_2.1_structured&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/nama_10r_3gdp?format=sdmx_2.1_structured&compressed=true",
+     "format": "XML",
+     "mediaType": "application/xml",
+     "byteSize": "1320246",
+     "title": "Prenos nabora podatkov v formatu SDMX 2.1",
+     "distributionDetails": [
+      {
+       "distributionId": "b169ddda-125c-41f2-b56f-12b865c7f4ce",
+       "nodeId": "103",
+       "title": "Download dataset in SDMX 2.1 format",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "da37d55c-c665-4897-a509-688449993996",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/nama_10r_3gdp?format=SDMX-CSV&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/nama_10r_3gdp?format=SDMX-CSV&compressed=true",
+     "format": "CSV",
+     "mediaType": "text/csv",
+     "byteSize": "1738973",
+     "title": "Download dataset in SDMX-CSV format",
+     "distributionDetails": [
+      {
+       "distributionId": "da37d55c-c665-4897-a509-688449993996",
+       "nodeId": "103",
+       "title": "Download dataset in SDMX-CSV format",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "da70f57d-6ba1-4c0f-a2a4-c04c88a1e38d",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/dataflow/ESTAT/nama_10r_3gdp?references=descendants&detail=referencepartial&format=sdmx_2.1_generic&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/dataflow/ESTAT/nama_10r_3gdp?references=descendants&detail=referencepartial&format=sdmx_2.1_generic&compressed=true",
+     "format": "XML",
+     "mediaType": "application/xml",
+     "byteSize": "53175",
+     "title": "Download metadata in SDMX 2.1 format",
+     "distributionDetails": [
+      {
+       "distributionId": "da70f57d-6ba1-4c0f-a2a4-c04c88a1e38d",
+       "nodeId": "103",
+       "title": "Download metadata in SDMX 2.1 format",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "dcfea8df-320f-468c-94a5-46c415c5a114",
+     "accessURL": "https://ec.europa.eu/eurostat/databrowser/view/nama_10r_3gdp/default/table",
+     "downloadURL": "https://ec.europa.eu/eurostat/databrowser/view/nama_10r_3gdp/default/table",
+     "format": "HTML",
+     "mediaType": "text/html",
+     "byteSize": "",
+     "title": "Tabell-, graf- och kartvisualiseringar finns också tillgängliga.",
+     "distributionDetails": [
+      {
+       "distributionId": "dcfea8df-320f-468c-94a5-46c415c5a114",
+       "nodeId": "103",
+       "title": "Table, graphs and map visualizations are also available.",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "de470f19-45cd-45a7-93f9-d5d3e3e12cd9",
+     "accessURL": "https://ec.europa.eu/eurostat/databrowser/view/nama_10r_3gdp/default/table",
+     "downloadURL": "https://ec.europa.eu/eurostat/databrowser/view/nama_10r_3gdp/default/table",
+     "format": "HTML",
+     "mediaType": "text/html",
+     "byteSize": "",
+     "title": "Table, graphs and map visualizations are also available.",
+     "distributionDetails": [
+      {
+       "distributionId": "de470f19-45cd-45a7-93f9-d5d3e3e12cd9",
+       "nodeId": "103",
+       "title": "Table, graphs and map visualizations are also available.",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "f15f5f14-b640-44d8-b93b-c3a542b266ce",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/nama_10r_3gdp?format=SDMX-CSV&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/nama_10r_3gdp?format=SDMX-CSV&compressed=true",
+     "format": "CSV",
+     "mediaType": "text/csv",
+     "byteSize": "1738973",
+     "title": "Download dataset in SDMX-CSV formaat",
+     "distributionDetails": [
+      {
+       "distributionId": "f15f5f14-b640-44d8-b93b-c3a542b266ce",
+       "nodeId": "103",
+       "title": "Download dataset in SDMX-CSV format",
+       "language": "en"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "valeur-ajoutee-brute-aux-bacf27057f49-104",
+   "identifier": "nama_10r_3gva",
+   "otherIdentifier": [
+    "https://doi.org/10.2908/NAMA_10R_3GVA"
+   ],
+   "landingPage": "https://ec.europa.eu/eurostat/databrowser/product/page/nama_10r_3gva",
+   "nodeID": "104",
+   "nodeName": "Gross value added at basic prices by NUTS 3 region",
+   "updateDate": "2026-03-23T00:00:00Z",
+   "title": "Valeur ajoutée brute aux prix de production par région NUTS 3",
+   "distributions": [
+    {
+     "id": "10bdfa1e-3d7b-4474-ab05-f7d6ac8afd7f",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/dataflow/ESTAT/nama_10r_3gva?references=descendants&detail=referencepartial&format=sdmx_2.1_generic&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/dataflow/ESTAT/nama_10r_3gva?references=descendants&detail=referencepartial&format=sdmx_2.1_generic&compressed=true",
+     "format": "XML",
+     "mediaType": "application/xml",
+     "byteSize": "55235",
+     "title": "Transferir metadados no formato SDMX 2.1",
+     "distributionDetails": [
+      {
+       "distributionId": "10bdfa1e-3d7b-4474-ab05-f7d6ac8afd7f",
+       "nodeId": "104",
+       "title": "Download metadata in SDMX 2.1 format",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "21943857-9828-4cb0-829b-b0174fa484ef",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/nama_10r_3gva?format=sdmx_2.1_structured&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/nama_10r_3gva?format=sdmx_2.1_structured&compressed=true",
+     "format": "XML",
+     "mediaType": "application/xml",
+     "byteSize": "6601434",
+     "title": "Prenos nabora podatkov v formatu SDMX 2.1",
+     "distributionDetails": [
+      {
+       "distributionId": "21943857-9828-4cb0-829b-b0174fa484ef",
+       "nodeId": "104",
+       "title": "Download dataset in SDMX 2.1 format",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "69b3b775-6fa8-4ae2-9152-a6d95b09ba9c",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/nama_10r_3gva?format=tsv&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/nama_10r_3gva?format=tsv&compressed=true",
+     "format": "TSV",
+     "mediaType": "text/tab-separated-values",
+     "byteSize": "3946787",
+     "title": "Preuzimanje skupa podataka u formatu TSV",
+     "distributionDetails": [
+      {
+       "distributionId": "69b3b775-6fa8-4ae2-9152-a6d95b09ba9c",
+       "nodeId": "104",
+       "title": "Download dataset in TSV format",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "85538210-0aa8-4221-91c5-0cfc414e8a70",
+     "accessURL": "https://ec.europa.eu/eurostat/databrowser/view/nama_10r_3gva/default/table",
+     "downloadURL": "https://ec.europa.eu/eurostat/databrowser/view/nama_10r_3gva/default/table",
+     "format": "HTML",
+     "mediaType": "text/html",
+     "byteSize": "",
+     "title": "Tabellen, Grafiken und geografische Darstellungen sind ebenfalls verfügbar.",
+     "distributionDetails": [
+      {
+       "distributionId": "85538210-0aa8-4221-91c5-0cfc414e8a70",
+       "nodeId": "104",
+       "title": "Table, graphs and map visualizations are also available.",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "a6a6a3c1-6ea1-4fba-be81-5fa8a3982c7f",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/nama_10r_3gva?format=SDMX-CSV&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/nama_10r_3gva?format=SDMX-CSV&compressed=true",
+     "format": "CSV",
+     "mediaType": "text/csv",
+     "byteSize": "8384148",
+     "title": "Preuzimanje skupa podataka u formatu SDMX-CSV",
+     "distributionDetails": [
+      {
+       "distributionId": "a6a6a3c1-6ea1-4fba-be81-5fa8a3982c7f",
+       "nodeId": "104",
+       "title": "Download dataset in SDMX-CSV format",
+       "language": "en"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "stopinjski-dnevi-hlajenja-in-2b3153f4a758-106",
+   "identifier": "nrg_chddr2_a",
+   "otherIdentifier": [
+    "https://doi.org/10.2908/NRG_CHDDR2_A"
+   ],
+   "landingPage": "https://ec.europa.eu/eurostat/databrowser/product/page/nrg_chddr2_a",
+   "nodeID": "106",
+   "nodeName": "Cooling and heating degree days by NUTS 3 region - annual data",
+   "updateDate": "2026-05-08T00:00:00Z",
+   "title": "stopinjski dnevi hlajenja in ogrevanja po regijah NUTS 2 – letni podatki",
+   "distributions": [
+    {
+     "id": "305fbf6c-5320-4c1f-bdcb-60cc3481e52e",
+     "accessURL": "https://ec.europa.eu/eurostat/databrowser/view/nrg_chddr2_a/default/table",
+     "downloadURL": "https://ec.europa.eu/eurostat/databrowser/view/nrg_chddr2_a/default/table",
+     "format": "HTML",
+     "mediaType": "text/html",
+     "byteSize": "",
+     "title": "Sunt disponibile, de asemenea, tabele, grafice și vizualizări ale hărților.",
+     "distributionDetails": [
+      {
+       "distributionId": "305fbf6c-5320-4c1f-bdcb-60cc3481e52e",
+       "nodeId": "106",
+       "title": "Table, graphs and map visualizations are also available.",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "5e716ed8-0e7c-4727-9da2-cd9e7a03462f",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/dataflow/ESTAT/nrg_chddr2_a?references=descendants&detail=referencepartial&format=sdmx_2.1_generic&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/dataflow/ESTAT/nrg_chddr2_a?references=descendants&detail=referencepartial&format=sdmx_2.1_generic&compressed=true",
+     "format": "XML",
+     "mediaType": "application/xml",
+     "byteSize": "53972",
+     "title": "Metaadatok letöltése SDMX 2.1 formátumban",
+     "distributionDetails": [
+      {
+       "distributionId": "5e716ed8-0e7c-4727-9da2-cd9e7a03462f",
+       "nodeId": "106",
+       "title": "Download metadata in SDMX 2.1 format",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "618a00e6-16a0-4d55-928f-8bed54ecbd0c",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/nrg_chddr2_a?format=tsv&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/nrg_chddr2_a?format=tsv&compressed=true",
+     "format": "TSV",
+     "mediaType": "text/tab-separated-values",
+     "byteSize": "450615",
+     "title": "Descarregar o conjunto de dados em formato TSV",
+     "distributionDetails": [
+      {
+       "distributionId": "618a00e6-16a0-4d55-928f-8bed54ecbd0c",
+       "nodeId": "106",
+       "title": "Download dataset in TSV format",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "f4bed628-ca1b-43c7-8830-16f1fda64843",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/nrg_chddr2_a?format=SDMX-CSV&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/nrg_chddr2_a?format=SDMX-CSV&compressed=true",
+     "format": "CSV",
+     "mediaType": "text/csv",
+     "byteSize": "1008873",
+     "title": "Завантажити набір даних у форматі SDMX-CSV",
+     "distributionDetails": [
+      {
+       "distributionId": "f4bed628-ca1b-43c7-8830-16f1fda64843",
+       "nodeId": "106",
+       "title": "Download dataset in SDMX-CSV format",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "f5c37a2e-b863-4484-a0d1-12c5da83c9ce",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/nrg_chddr2_a?format=sdmx_2.1_structured&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/nrg_chddr2_a?format=sdmx_2.1_structured&compressed=true",
+     "format": "XML",
+     "mediaType": "application/xml",
+     "byteSize": "805708",
+     "title": "Изтегляне на набор от данни във формат SDMX 2.1",
+     "distributionDetails": [
+      {
+       "distributionId": "f5c37a2e-b863-4484-a0d1-12c5da83c9ce",
+       "nodeId": "106",
+       "title": "Download dataset in SDMX 2.1 format",
+       "language": "en"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "zgoszenia-patentowe-do-europejskiego-c28330a17d83-107",
+   "identifier": "pat_ep_tot",
+   "otherIdentifier": [
+    "https://doi.org/10.2908/PAT_EP_TOT"
+   ],
+   "landingPage": "https://ec.europa.eu/eurostat/databrowser/product/page/pat_ep_tot",
+   "nodeID": "107",
+   "nodeName": "Patent applications to the EPO by country of applicants and inventors (2004 and onwards)",
+   "updateDate": "2026-03-24T00:00:00Z",
+   "title": "Zgłoszenia patentowe do Europejskiego Urzędu Patentowego w podziale na kraje zgłaszających i wynalazców (od 2004 r.)",
+   "distributions": [
+    {
+     "id": "1b91473d-4f0c-4549-b2d9-50745ba267bd",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/pat_ep_tot?format=tsv&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/pat_ep_tot?format=tsv&compressed=true",
+     "format": "TSV",
+     "mediaType": "text/tab-separated-values",
+     "byteSize": "7646",
+     "title": "Download dataset in TSV format",
+     "distributionDetails": [
+      {
+       "distributionId": "1b91473d-4f0c-4549-b2d9-50745ba267bd",
+       "nodeId": "107",
+       "title": "Download dataset in TSV format",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "598b65b8-cc4c-488e-847e-e120c7d49f0d",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/pat_ep_tot?format=SDMX-CSV&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/pat_ep_tot?format=SDMX-CSV&compressed=true",
+     "format": "CSV",
+     "mediaType": "text/csv",
+     "byteSize": "17805",
+     "title": "Download dataset in SDMX-CSV format",
+     "distributionDetails": [
+      {
+       "distributionId": "598b65b8-cc4c-488e-847e-e120c7d49f0d",
+       "nodeId": "107",
+       "title": "Download dataset in SDMX-CSV format",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "5dda0883-3ea1-4e94-a088-9cc24186d39a",
+     "accessURL": "https://ec.europa.eu/eurostat/databrowser/view/pat_ep_tot/default/table",
+     "downloadURL": "https://ec.europa.eu/eurostat/databrowser/view/pat_ep_tot/default/table",
+     "format": "HTML",
+     "mediaType": "text/html",
+     "byteSize": "",
+     "title": "Tabelas, gráficos e visualizações de mapas também estão disponíveis.",
+     "distributionDetails": [
+      {
+       "distributionId": "5dda0883-3ea1-4e94-a088-9cc24186d39a",
+       "nodeId": "107",
+       "title": "Table, graphs and map visualizations are also available.",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "75292e3c-ad6c-4195-b62c-f94e60e86f3a",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/dataflow/ESTAT/pat_ep_tot?references=descendants&detail=referencepartial&format=sdmx_2.1_generic&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/dataflow/ESTAT/pat_ep_tot?references=descendants&detail=referencepartial&format=sdmx_2.1_generic&compressed=true",
+     "format": "XML",
+     "mediaType": "application/xml",
+     "byteSize": "7571",
+     "title": "Télécharger les métadonnées au format SDMX 2.1",
+     "distributionDetails": [
+      {
+       "distributionId": "75292e3c-ad6c-4195-b62c-f94e60e86f3a",
+       "nodeId": "107",
+       "title": "Download metadata in SDMX 2.1 format",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "878787ef-5969-4602-a468-4c6814489ea8",
+     "accessURL": "https://ec.europa.eu/eurostat/databrowser/view/pat_ep_tot/default/table",
+     "downloadURL": "https://ec.europa.eu/eurostat/databrowser/view/pat_ep_tot/default/table",
+     "format": "HTML",
+     "mediaType": "text/html",
+     "byteSize": "",
+     "title": "Des visualisations sous forme de tableau, graphique et carte géographique sont aussi disponibles.",
+     "distributionDetails": [
+      {
+       "distributionId": "878787ef-5969-4602-a468-4c6814489ea8",
+       "nodeId": "107",
+       "title": "Table, graphs and map visualizations are also available.",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "926c5aed-a7b0-42ca-945f-93ff39c28cfa",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/dataflow/ESTAT/pat_ep_tot?references=descendants&detail=referencepartial&format=sdmx_2.1_generic&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/dataflow/ESTAT/pat_ep_tot?references=descendants&detail=referencepartial&format=sdmx_2.1_generic&compressed=true",
+     "format": "XML",
+     "mediaType": "application/xml",
+     "byteSize": "7571",
+     "title": "Download metadata in SDMX 2.1 format",
+     "distributionDetails": [
+      {
+       "distributionId": "926c5aed-a7b0-42ca-945f-93ff39c28cfa",
+       "nodeId": "107",
+       "title": "Download metadata in SDMX 2.1 format",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "a247cc84-9bf6-40ed-97ce-eea9709a7f52",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/pat_ep_tot?format=sdmx_2.1_structured&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/pat_ep_tot?format=sdmx_2.1_structured&compressed=true",
+     "format": "XML",
+     "mediaType": "application/xml",
+     "byteSize": "13970",
+     "title": "Изтегляне на набор от данни във формат SDMX 2.1",
+     "distributionDetails": [
+      {
+       "distributionId": "a247cc84-9bf6-40ed-97ce-eea9709a7f52",
+       "nodeId": "107",
+       "title": "Download dataset in SDMX 2.1 format",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "ab68088d-eaa4-498b-a104-2085215db78e",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/pat_ep_tot?format=tsv&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/pat_ep_tot?format=tsv&compressed=true",
+     "format": "TSV",
+     "mediaType": "text/tab-separated-values",
+     "byteSize": "7646",
+     "title": "Preuzimanje skupa podataka u formatu TSV",
+     "distributionDetails": [
+      {
+       "distributionId": "ab68088d-eaa4-498b-a104-2085215db78e",
+       "nodeId": "107",
+       "title": "Download dataset in TSV format",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "c3a7f8bb-ade9-4998-bdc1-ac3ce7c129ef",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/pat_ep_tot?format=sdmx_2.1_structured&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/pat_ep_tot?format=sdmx_2.1_structured&compressed=true",
+     "format": "XML",
+     "mediaType": "application/xml",
+     "byteSize": "13970",
+     "title": "Download dataset in SDMX 2.1 format",
+     "distributionDetails": [
+      {
+       "distributionId": "c3a7f8bb-ade9-4998-bdc1-ac3ce7c129ef",
+       "nodeId": "107",
+       "title": "Download dataset in SDMX 2.1 format",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "f89d5500-6894-4b5b-91ed-b839ba3905c9",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/pat_ep_tot?format=SDMX-CSV&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/pat_ep_tot?format=SDMX-CSV&compressed=true",
+     "format": "CSV",
+     "mediaType": "text/csv",
+     "byteSize": "17805",
+     "title": "Τηλεφόρτωση συνόλου δεδομένων σε μορφότυπο SDMX-CSV",
+     "distributionDetails": [
+      {
+       "distributionId": "f89d5500-6894-4b5b-91ed-b839ba3905c9",
+       "nodeId": "107",
+       "title": "Download dataset in SDMX-CSV format",
+       "language": "en"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "maanteiden-kansallinen-tavaraliikenne-lastausalueittain-d980cfe3f1a5-109",
+   "identifier": "road_go_na_rl3g",
+   "otherIdentifier": [
+    "https://doi.org/10.2908/ROAD_GO_NA_RL3G"
+   ],
+   "landingPage": "https://ec.europa.eu/eurostat/databrowser/product/page/road_go_na_rl3g",
+   "nodeID": "109",
+   "nodeName": "National road freight transport by region of loading (NUTS 3) and type of goods (t) - annual data (from 2008 onwards)",
+   "updateDate": "2026-10-06T00:00:00Z",
+   "title": "Maanteiden kansallinen tavaraliikenne lastausalueittain (NUTS 3) ja tavaratyypeittäin (t) – vuosittaiset tiedot (vuodesta 2008 eteenpäin)",
+   "distributions": [
+    {
+     "id": "14daf62d-9806-43d4-a0d2-bc07eafc721c",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/road_go_na_rl3g?format=sdmx_2.1_structured&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/road_go_na_rl3g?format=sdmx_2.1_structured&compressed=true",
+     "format": "XML",
+     "mediaType": "application/xml",
+     "byteSize": "1706505",
+     "title": "Download dataset in SDMX 2.1 format",
+     "distributionDetails": [
+      {
+       "distributionId": "14daf62d-9806-43d4-a0d2-bc07eafc721c",
+       "nodeId": "109",
+       "title": "Download dataset in SDMX 2.1 format",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "1cae2746-3bc0-479f-bcab-de2a3d007e0b",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/dataflow/ESTAT/road_go_na_rl3g?references=descendants&detail=referencepartial&format=sdmx_2.1_generic&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/dataflow/ESTAT/road_go_na_rl3g?references=descendants&detail=referencepartial&format=sdmx_2.1_generic&compressed=true",
+     "format": "XML",
+     "mediaType": "application/xml",
+     "byteSize": "",
+     "title": "Download metadata in SDMX 2.1 format",
+     "distributionDetails": [
+      {
+       "distributionId": "1cae2746-3bc0-479f-bcab-de2a3d007e0b",
+       "nodeId": "109",
+       "title": "Download metadata in SDMX 2.1 format",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "590beee5-a4fc-4d1b-b853-6705050d2728",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/road_go_na_rl3g?format=tsv&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/road_go_na_rl3g?format=tsv&compressed=true",
+     "format": "TSV",
+     "mediaType": "text/tab-separated-values",
+     "byteSize": "988517",
+     "title": "Download dataset in TSV format",
+     "distributionDetails": [
+      {
+       "distributionId": "590beee5-a4fc-4d1b-b853-6705050d2728",
+       "nodeId": "109",
+       "title": "Download dataset in TSV format",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "7ea826db-e695-4558-821b-6334f8d81249",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/road_go_na_rl3g?format=SDMX-CSV&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/road_go_na_rl3g?format=SDMX-CSV&compressed=true",
+     "format": "CSV",
+     "mediaType": "text/csv",
+     "byteSize": "2388678",
+     "title": "Download dataset in SDMX-CSV format",
+     "distributionDetails": [
+      {
+       "distributionId": "7ea826db-e695-4558-821b-6334f8d81249",
+       "nodeId": "109",
+       "title": "Download dataset in SDMX-CSV format",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "ab902420-3836-4db2-bb6e-4b46b0af730f",
+     "accessURL": "https://ec.europa.eu/eurostat/databrowser/view/road_go_na_rl3g/default/table",
+     "downloadURL": "https://ec.europa.eu/eurostat/databrowser/view/road_go_na_rl3g/default/table",
+     "format": "HTML",
+     "mediaType": "text/html",
+     "byteSize": "",
+     "title": "Tabellen, Grafiken und geografische Darstellungen sind ebenfalls verfügbar.",
+     "distributionDetails": [
+      {
+       "distributionId": "ab902420-3836-4db2-bb6e-4b46b0af730f",
+       "nodeId": "109",
+       "title": "Table, graphs and map visualizations are also available.",
+       "language": "en"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "maanteiden-kansallinen-tavaraliikenne-purkamisalueittain-7e8469dbfc4c-110",
+   "identifier": "road_go_na_ru3g",
+   "otherIdentifier": [
+    "https://doi.org/10.2908/ROAD_GO_NA_RU3G"
+   ],
+   "landingPage": "https://ec.europa.eu/eurostat/databrowser/product/page/road_go_na_ru3g",
+   "nodeID": "110",
+   "nodeName": "National road freight transport by region of unloading (NUTS 3) and type of goods (t) - annual data (from 2008 onwards)",
+   "updateDate": "2026-10-06T00:00:00Z",
+   "title": "Maanteiden kansallinen tavaraliikenne purkamisalueittain (NUTS 3) ja tavaratyypeittäin (t) – vuosittaiset tiedot (vuodesta 2008 eteenpäin)",
+   "distributions": [
+    {
+     "id": "07218df2-fac0-4d4c-a3aa-0d742a06f173",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/road_go_na_ru3g?format=tsv&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/road_go_na_ru3g?format=tsv&compressed=true",
+     "format": "TSV",
+     "mediaType": "text/tab-separated-values",
+     "byteSize": "1004562",
+     "title": "Download dataset in TSV format",
+     "distributionDetails": [
+      {
+       "distributionId": "07218df2-fac0-4d4c-a3aa-0d742a06f173",
+       "nodeId": "110",
+       "title": "Download dataset in TSV format",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "35838a3a-3f47-41b3-b9f9-dc1f42b3af83",
+     "accessURL": "https://ec.europa.eu/eurostat/databrowser/view/road_go_na_ru3g/default/table",
+     "downloadURL": "https://ec.europa.eu/eurostat/databrowser/view/road_go_na_ru3g/default/table",
+     "format": "HTML",
+     "mediaType": "text/html",
+     "byteSize": "",
+     "title": "Table, graphs and map visualizations are also available.",
+     "distributionDetails": [
+      {
+       "distributionId": "35838a3a-3f47-41b3-b9f9-dc1f42b3af83",
+       "nodeId": "110",
+       "title": "Table, graphs and map visualizations are also available.",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "420d801f-cae3-4a7b-975d-ac772357e69b",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/road_go_na_ru3g?format=sdmx_2.1_structured&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/road_go_na_ru3g?format=sdmx_2.1_structured&compressed=true",
+     "format": "XML",
+     "mediaType": "application/xml",
+     "byteSize": "1741729",
+     "title": "Download dataset in SDMX 2.1 format",
+     "distributionDetails": [
+      {
+       "distributionId": "420d801f-cae3-4a7b-975d-ac772357e69b",
+       "nodeId": "110",
+       "title": "Download dataset in SDMX 2.1 format",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "529ced95-410a-40fa-9180-70419ae73495",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/road_go_na_ru3g?format=SDMX-CSV&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/road_go_na_ru3g?format=SDMX-CSV&compressed=true",
+     "format": "CSV",
+     "mediaType": "text/csv",
+     "byteSize": "2446631",
+     "title": "Download dataset in SDMX-CSV format",
+     "distributionDetails": [
+      {
+       "distributionId": "529ced95-410a-40fa-9180-70419ae73495",
+       "nodeId": "110",
+       "title": "Download dataset in SDMX-CSV format",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "b60067aa-b100-4c45-9fd6-3dcc8d60041f",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/dataflow/ESTAT/road_go_na_ru3g?references=descendants&detail=referencepartial&format=sdmx_2.1_generic&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/dataflow/ESTAT/road_go_na_ru3g?references=descendants&detail=referencepartial&format=sdmx_2.1_generic&compressed=true",
+     "format": "XML",
+     "mediaType": "application/xml",
+     "byteSize": "",
+     "title": "Download metadata in SDMX 2.1 format",
+     "distributionDetails": [
+      {
+       "distributionId": "b60067aa-b100-4c45-9fd6-3dcc8d60041f",
+       "nodeId": "110",
+       "title": "Download metadata in SDMX 2.1 format",
+       "language": "en"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "nuts-2-36b2b37d2969-111",
+   "identifier": "tran_r_elvehst",
+   "otherIdentifier": [
+    "https://doi.org/10.2908/TRAN_R_ELVEHST"
+   ],
+   "landingPage": "https://ec.europa.eu/eurostat/databrowser/product/page/tran_r_elvehst",
+   "nodeID": "111",
+   "nodeName": "Stock of electric vehicles by category and NUTS 2 region",
+   "updateDate": "2026-11-24T00:00:00Z",
+   "title": "Stocul de vehicule electrice pe categorii și regiuni NUTS 2",
+   "distributions": [
+    {
+     "id": "91f138c2-cfb5-48b8-b007-726f7d1a13da",
+     "accessURL": "https://ec.europa.eu/eurostat/databrowser/view/tran_r_elvehst/default/table",
+     "downloadURL": "",
+     "format": "http://publications.europa.eu/resource/authority/file-type/HTML",
+     "mediaType": "http://www.iana.org/assignments/media-types/text/html",
+     "byteSize": "",
+     "title": "Table, graphs and map visualizations are also available.",
+     "distributionDetails": [
+      {
+       "distributionId": "91f138c2-cfb5-48b8-b007-726f7d1a13da",
+       "nodeId": "111",
+       "title": "Table, graphs and map visualizations are also available.",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "9113cb0b-62f4-4b55-a6be-cc276ca0e288",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/tran_r_elvehst?format=sdmx_2.1_structured&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/tran_r_elvehst?format=sdmx_2.1_structured&compressed=true",
+     "format": "http://publications.europa.eu/resource/authority/file-type/XML",
+     "mediaType": "http://www.iana.org/assignments/media-types/application/xml",
+     "byteSize": "58322",
+     "title": "Download dataset in SDMX 2.1 format",
+     "distributionDetails": [
+      {
+       "distributionId": "9113cb0b-62f4-4b55-a6be-cc276ca0e288",
+       "nodeId": "111",
+       "title": "Download dataset in SDMX 2.1 format",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "83e97ea3-8ae2-43bb-a4b6-3798853242eb",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/dataflow/ESTAT/tran_r_elvehst?references=descendants&detail=referencepartial&format=sdmx_2.1_generic&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/dataflow/ESTAT/tran_r_elvehst?references=descendants&detail=referencepartial&format=sdmx_2.1_generic&compressed=true",
+     "format": "http://publications.europa.eu/resource/authority/file-type/XML",
+     "mediaType": "http://www.iana.org/assignments/media-types/application/xml",
+     "byteSize": "21115",
+     "title": "Download metadata in SDMX 2.1 format",
+     "distributionDetails": [
+      {
+       "distributionId": "83e97ea3-8ae2-43bb-a4b6-3798853242eb",
+       "nodeId": "111",
+       "title": "Download metadata in SDMX 2.1 format",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "103ebf64-9f30-4ff4-8bdb-e411bdf075ea",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/tran_r_elvehst?format=SDMX-CSV&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/tran_r_elvehst?format=SDMX-CSV&compressed=true",
+     "format": "http://publications.europa.eu/resource/authority/file-type/CSV",
+     "mediaType": "http://www.iana.org/assignments/media-types/text/csv",
+     "byteSize": "82877",
+     "title": "Download dataset in SDMX-CSV format",
+     "distributionDetails": [
+      {
+       "distributionId": "103ebf64-9f30-4ff4-8bdb-e411bdf075ea",
+       "nodeId": "111",
+       "title": "Download dataset in SDMX-CSV format",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "2cfaf493-91ec-4cf0-9a78-1ea0f081bfdb",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/tran_r_elvehst?format=tsv&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/tran_r_elvehst?format=tsv&compressed=true",
+     "format": "http://publications.europa.eu/resource/authority/file-type/TSV",
+     "mediaType": "http://www.iana.org/assignments/media-types/text/tab-separated-values",
+     "byteSize": "38559",
+     "title": "Download dataset in TSV format",
+     "distributionDetails": [
+      {
+       "distributionId": "2cfaf493-91ec-4cf0-9a78-1ea0f081bfdb",
+       "nodeId": "111",
+       "title": "Download dataset in TSV format",
+       "language": "en"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "transporte-ferroviario-transporte-nacional-e7d1c57757f1-112",
+   "identifier": "tran_r_rapa",
+   "otherIdentifier": [
+    "https://doi.org/10.2908/TRAN_R_RAPA"
+   ],
+   "landingPage": "https://ec.europa.eu/eurostat/databrowser/product/page/tran_r_rapa",
+   "nodeID": "112",
+   "nodeName": "Railway transport - national and international railway passengers transport by embarking/disembarking NUTS 2 region",
+   "updateDate": "2022-06-09T00:00:00Z",
+   "title": "Transporte ferroviario: transporte nacional e internacional de pasajeros por ferrocarril embarcando o desembarcando en la región NUTS 2",
+   "distributions": [
+    {
+     "id": "00ec02a1-08af-4e9d-bc42-495f3041cbc1",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/tran_r_rapa?format=SDMX-CSV&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/tran_r_rapa?format=SDMX-CSV&compressed=true",
+     "format": "CSV",
+     "mediaType": "text/csv",
+     "byteSize": "345081",
+     "title": "Andmekogumi allalaadimine SDMX-CSV-vormingus",
+     "distributionDetails": [
+      {
+       "distributionId": "00ec02a1-08af-4e9d-bc42-495f3041cbc1",
+       "nodeId": "112",
+       "title": "Download dataset in SDMX-CSV format",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "b339f957-11de-4aa4-ad38-d9f54ef3efdc",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/dataflow/ESTAT/tran_r_rapa?references=descendants&detail=referencepartial&format=sdmx_2.1_generic&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/dataflow/ESTAT/tran_r_rapa?references=descendants&detail=referencepartial&format=sdmx_2.1_generic&compressed=true",
+     "format": "XML",
+     "mediaType": "application/xml",
+     "byteSize": "35151",
+     "title": "Download metadata in SDMX 2.1 format",
+     "distributionDetails": [
+      {
+       "distributionId": "b339f957-11de-4aa4-ad38-d9f54ef3efdc",
+       "nodeId": "112",
+       "title": "Download metadata in SDMX 2.1 format",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "b90aff90-455b-4c03-881d-780185d8d033",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/tran_r_rapa?format=sdmx_2.1_structured&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/tran_r_rapa?format=sdmx_2.1_structured&compressed=true",
+     "format": "XML",
+     "mediaType": "application/xml",
+     "byteSize": "314662",
+     "title": "Télécharger le jeu de données au format SDMX 2.1",
+     "distributionDetails": [
+      {
+       "distributionId": "b90aff90-455b-4c03-881d-780185d8d033",
+       "nodeId": "112",
+       "title": "Download dataset in SDMX 2.1 format",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "bc4a12be-db2a-4127-96a0-8012b4c928b2",
+     "accessURL": "https://ec.europa.eu/eurostat/databrowser/view/tran_r_rapa/default/table",
+     "downloadURL": "https://ec.europa.eu/eurostat/databrowser/view/tran_r_rapa/default/table",
+     "format": "HTML",
+     "mediaType": "text/html",
+     "byteSize": "",
+     "title": "Tabel, grafer og kort visualiseringer er også tilgængelige.",
+     "distributionDetails": [
+      {
+       "distributionId": "bc4a12be-db2a-4127-96a0-8012b4c928b2",
+       "nodeId": "112",
+       "title": "Table, graphs and map visualizations are also available.",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "fc0fce91-7680-4fc3-b2c3-d9db410558db",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/tran_r_rapa?format=tsv&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/tran_r_rapa?format=tsv&compressed=true",
+     "format": "TSV",
+     "mediaType": "text/tab-separated-values",
+     "byteSize": "236214",
+     "title": "Niżżel is-sett tad-data fil-format TSV",
+     "distributionDetails": [
+      {
+       "distributionId": "fc0fce91-7680-4fc3-b2c3-d9db410558db",
+       "nodeId": "112",
+       "title": "Download dataset in TSV format",
+       "language": "en"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "nominalais-darba-razigums-pa-60cf7beda7e8-118",
+   "identifier": "nama_10r_3nlp",
+   "otherIdentifier": [
+    "https://doi.org/10.2908/NAMA_10R_3NLP"
+   ],
+   "landingPage": "https://ec.europa.eu/eurostat/databrowser/product/page/nama_10r_3nlp",
+   "nodeID": "118",
+   "nodeName": "Nominal Labour productivity by NUTS 3 region",
+   "updateDate": "2026-06-26T00:00:00Z",
+   "title": "Nominālais darba ražīgums pa NUTS 3. līmeņa reģioniem",
+   "distributions": [
+    {
+     "id": "03a7554a-fcc6-4d24-9180-909e256d517c",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/nama_10r_3nlp?format=SDMX-CSV&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/nama_10r_3nlp?format=SDMX-CSV&compressed=true",
+     "format": "CSV",
+     "mediaType": "text/csv",
+     "byteSize": "569769",
+     "title": "Pobierz zestaw danych w formacie SDMX-CSV",
+     "distributionDetails": [
+      {
+       "distributionId": "03a7554a-fcc6-4d24-9180-909e256d517c",
+       "nodeId": "118",
+       "title": "Download dataset in SDMX-CSV format",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "5c2e7100-fbd2-4714-9c73-c1c6d5e9cb42",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/nama_10r_3nlp?format=tsv&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/nama_10r_3nlp?format=tsv&compressed=true",
+     "format": "TSV",
+     "mediaType": "text/tab-separated-values",
+     "byteSize": "194772",
+     "title": "Τηλεφόρτωση συνόλου δεδομένων σε μορφότυπο TSV",
+     "distributionDetails": [
+      {
+       "distributionId": "5c2e7100-fbd2-4714-9c73-c1c6d5e9cb42",
+       "nodeId": "118",
+       "title": "Download dataset in TSV format",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "5c8b7982-1277-42b7-b94d-ee3f6433c91a",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/nama_10r_3nlp?format=sdmx_2.1_structured&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/nama_10r_3nlp?format=sdmx_2.1_structured&compressed=true",
+     "format": "XML",
+     "mediaType": "application/xml",
+     "byteSize": "392267",
+     "title": "Datensatz im SDMX 2.1 Format herunterladen",
+     "distributionDetails": [
+      {
+       "distributionId": "5c8b7982-1277-42b7-b94d-ee3f6433c91a",
+       "nodeId": "118",
+       "title": "Download dataset in SDMX 2.1 format",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "d086c208-7a12-45cf-98b8-5311f84f4732",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/dataflow/ESTAT/nama_10r_3nlp?references=descendants&detail=referencepartial&format=sdmx_2.1_generic&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/dataflow/ESTAT/nama_10r_3nlp?references=descendants&detail=referencepartial&format=sdmx_2.1_generic&compressed=true",
+     "format": "XML",
+     "mediaType": "application/xml",
+     "byteSize": "48845",
+     "title": "Niżżel il-metadata fil-format SDMX 2.1",
+     "distributionDetails": [
+      {
+       "distributionId": "d086c208-7a12-45cf-98b8-5311f84f4732",
+       "nodeId": "118",
+       "title": "Download metadata in SDMX 2.1 format",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "ea3d3ed2-0a00-42f6-a7d8-27799f8b8d34",
+     "accessURL": "https://ec.europa.eu/eurostat/databrowser/view/nama_10r_3nlp/default/table",
+     "downloadURL": "https://ec.europa.eu/eurostat/databrowser/view/nama_10r_3nlp/default/table",
+     "format": "HTML",
+     "mediaType": "text/html",
+     "byteSize": "",
+     "title": "Tabel, grafieken en kaartvisualisaties zijn ook beschikbaar.",
+     "distributionDetails": [
+      {
+       "distributionId": "ea3d3ed2-0a00-42f6-a7d8-27799f8b8d34",
+       "nodeId": "118",
+       "title": "Table, graphs and map visualizations are also available.",
+       "language": "en"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "explotaciones-y-hectareas-por-3b65be98ef93-94",
+   "identifier": "ef_lus_allcrops",
+   "otherIdentifier": [
+    "https://doi.org/10.2908/EF_LUS_ALLCROPS"
+   ],
+   "landingPage": "https://ec.europa.eu/eurostat/databrowser/product/page/ef_lus_allcrops",
+   "nodeID": "94",
+   "nodeName": "Farms and hectares by crops, utilised agricultural area, economic size of the farm and NUTS 2 region",
+   "updateDate": "2026-06-17T00:00:00Z",
+   "title": "Explotaciones y hectáreas por cultivos, superficie agrícola utilizada, tamaño económico de la explotación y región NUTS 2",
+   "distributions": [
+    {
+     "id": "0e88ed6c-a897-478f-9cd8-26079fbafde4",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/ef_lus_allcrops?format=SDMX-CSV&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/ef_lus_allcrops?format=SDMX-CSV&compressed=true",
+     "format": "CSV",
+     "mediaType": "text/csv",
+     "byteSize": "93112458",
+     "title": "Download dataset in SDMX-CSV format",
+     "distributionDetails": [
+      {
+       "distributionId": "0e88ed6c-a897-478f-9cd8-26079fbafde4",
+       "nodeId": "94",
+       "title": "Download dataset in SDMX-CSV format",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "2df8a19b-320f-4960-a4fe-273c688b13b8",
+     "accessURL": "https://ec.europa.eu/eurostat/databrowser/view/ef_lus_allcrops/default/table",
+     "downloadURL": "https://ec.europa.eu/eurostat/databrowser/view/ef_lus_allcrops/default/table",
+     "format": "HTML",
+     "mediaType": "text/html",
+     "byteSize": "",
+     "title": "Tabellen, Grafiken und geografische Darstellungen sind ebenfalls verfügbar.",
+     "distributionDetails": [
+      {
+       "distributionId": "2df8a19b-320f-4960-a4fe-273c688b13b8",
+       "nodeId": "94",
+       "title": "Table, graphs and map visualizations are also available.",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "45c28bf4-dd98-41ea-9bd9-480870f7de8a",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/dataflow/ESTAT/ef_lus_allcrops?references=descendants&detail=referencepartial&format=sdmx_2.1_generic&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/dataflow/ESTAT/ef_lus_allcrops?references=descendants&detail=referencepartial&format=sdmx_2.1_generic&compressed=true",
+     "format": "XML",
+     "mediaType": "application/xml",
+     "byteSize": "25094",
+     "title": "Lataa metatiedot SDMX 2.1 -muodossa",
+     "distributionDetails": [
+      {
+       "distributionId": "45c28bf4-dd98-41ea-9bd9-480870f7de8a",
+       "nodeId": "94",
+       "title": "Download metadata in SDMX 2.1 format",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "5ce39ede-85bf-44cb-9189-bdc7aff6122a",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/ef_lus_allcrops?format=tsv&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/ef_lus_allcrops?format=tsv&compressed=true",
+     "format": "TSV",
+     "mediaType": "text/tab-separated-values",
+     "byteSize": "36467026",
+     "title": "Download dataset in TSV format",
+     "distributionDetails": [
+      {
+       "distributionId": "5ce39ede-85bf-44cb-9189-bdc7aff6122a",
+       "nodeId": "94",
+       "title": "Download dataset in TSV format",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "8d83be3c-ab60-40f7-bfe7-40c796ac3b9a",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/dataflow/ESTAT/ef_lus_allcrops?references=descendants&detail=referencepartial&format=sdmx_2.1_generic&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/dataflow/ESTAT/ef_lus_allcrops?references=descendants&detail=referencepartial&format=sdmx_2.1_generic&compressed=true",
+     "format": "XML",
+     "mediaType": "application/xml",
+     "byteSize": "25094",
+     "title": "Download metadata in SDMX 2.1 format",
+     "distributionDetails": [
+      {
+       "distributionId": "8d83be3c-ab60-40f7-bfe7-40c796ac3b9a",
+       "nodeId": "94",
+       "title": "Download metadata in SDMX 2.1 format",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "8e8a0965-2167-42e3-8148-34516ea29e91",
+     "accessURL": "https://ec.europa.eu/eurostat/databrowser/view/ef_lus_allcrops/default/table",
+     "downloadURL": "https://ec.europa.eu/eurostat/databrowser/view/ef_lus_allcrops/default/table",
+     "format": "HTML",
+     "mediaType": "text/html",
+     "byteSize": "",
+     "title": "Tabell-, graf- och kartvisualiseringar finns också tillgängliga.",
+     "distributionDetails": [
+      {
+       "distributionId": "8e8a0965-2167-42e3-8148-34516ea29e91",
+       "nodeId": "94",
+       "title": "Table, graphs and map visualizations are also available.",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "d06c3606-eb9c-4e49-b3e1-0ae5cc96cc97",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/ef_lus_allcrops?format=tsv&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/ef_lus_allcrops?format=tsv&compressed=true",
+     "format": "TSV",
+     "mediaType": "text/tab-separated-values",
+     "byteSize": "36467026",
+     "title": "Adatkészlet letöltése TSV formátumban",
+     "distributionDetails": [
+      {
+       "distributionId": "d06c3606-eb9c-4e49-b3e1-0ae5cc96cc97",
+       "nodeId": "94",
+       "title": "Download dataset in TSV format",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "ee622d12-7d62-4ca8-82da-f1638cdbe25c",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/ef_lus_allcrops?format=sdmx_2.1_structured&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/ef_lus_allcrops?format=sdmx_2.1_structured&compressed=true",
+     "format": "XML",
+     "mediaType": "application/xml",
+     "byteSize": "55442646",
+     "title": "Завантажити набір даних у форматі SDMX 2.1",
+     "distributionDetails": [
+      {
+       "distributionId": "ee622d12-7d62-4ca8-82da-f1638cdbe25c",
+       "nodeId": "94",
+       "title": "Download dataset in SDMX 2.1 format",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "efcd47a7-ae9b-495d-b0fc-4de541f1a52e",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/ef_lus_allcrops?format=SDMX-CSV&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/ef_lus_allcrops?format=SDMX-CSV&compressed=true",
+     "format": "CSV",
+     "mediaType": "text/csv",
+     "byteSize": "93112458",
+     "title": "Τηλεφόρτωση συνόλου δεδομένων σε μορφότυπο SDMX-CSV",
+     "distributionDetails": [
+      {
+       "distributionId": "efcd47a7-ae9b-495d-b0fc-4de541f1a52e",
+       "nodeId": "94",
+       "title": "Download dataset in SDMX-CSV format",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "fc9c6e52-38b0-42da-9e9b-679433f961d8",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/ef_lus_allcrops?format=sdmx_2.1_structured&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/ef_lus_allcrops?format=sdmx_2.1_structured&compressed=true",
+     "format": "XML",
+     "mediaType": "application/xml",
+     "byteSize": "55442646",
+     "title": "Download dataset in SDMX 2.1 format",
+     "distributionDetails": [
+      {
+       "distributionId": "fc9c6e52-38b0-42da-9e9b-679433f961d8",
+       "nodeId": "94",
+       "title": "Download dataset in SDMX 2.1 format",
+       "language": "en"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "population-by-country-of-3c8dde99d668-83",
+   "identifier": "cens_21ctz_r3",
+   "otherIdentifier": [
+    "https://doi.org/10.2908/CENS_21CTZ_R3"
+   ],
+   "landingPage": "https://ec.europa.eu/eurostat/databrowser/product/page/cens_21ctz_r3",
+   "nodeID": "83",
+   "nodeName": "Population by country of citizenship, age groups and NUTS 3 region",
+   "updateDate": "2025-05-21T00:00:00Z",
+   "title": "Population by country of citizenship, age groups and NUTS 3 region",
+   "distributions": [
+    {
+     "id": "0a729421-dad2-484f-a2af-fd6dd2251796",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/dataflow/ESTAT/cens_21ctz_r3?references=descendants&detail=referencepartial&format=sdmx_2.1_generic&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/dataflow/ESTAT/cens_21ctz_r3?references=descendants&detail=referencepartial&format=sdmx_2.1_generic&compressed=true",
+     "format": "XML",
+     "mediaType": "application/xml",
+     "byteSize": "62816",
+     "title": "Изтегляне на метаданни във формат SDMX 2.1",
+     "distributionDetails": [
+      {
+       "distributionId": "0a729421-dad2-484f-a2af-fd6dd2251796",
+       "nodeId": "83",
+       "title": "Download metadata in SDMX 2.1 format",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "461fa96c-19d6-4da9-a8ba-9bb256ec3008",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/cens_21ctz_r3?format=SDMX-CSV&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/cens_21ctz_r3?format=SDMX-CSV&compressed=true",
+     "format": "CSV",
+     "mediaType": "text/csv",
+     "byteSize": "107650944",
+     "title": "Descărcați setul de date în format SDMX-CSV",
+     "distributionDetails": [
+      {
+       "distributionId": "461fa96c-19d6-4da9-a8ba-9bb256ec3008",
+       "nodeId": "83",
+       "title": "Download dataset in SDMX-CSV format",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "50057bb8-472f-4d23-a913-872859b80c1b",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/cens_21ctz_r3?format=sdmx_2.1_structured&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/cens_21ctz_r3?format=sdmx_2.1_structured&compressed=true",
+     "format": "XML",
+     "mediaType": "application/xml",
+     "byteSize": "116411638",
+     "title": "Τηλεφόρτωση συνόλου δεδομένων σε μορφότυπο SDMX 2.1",
+     "distributionDetails": [
+      {
+       "distributionId": "50057bb8-472f-4d23-a913-872859b80c1b",
+       "nodeId": "83",
+       "title": "Download dataset in SDMX 2.1 format",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "596ac938-bc38-40e4-a22c-73916b837a6f",
+     "accessURL": "https://ec.europa.eu/eurostat/databrowser/view/cens_21ctz_r3/default/table",
+     "downloadURL": "https://ec.europa.eu/eurostat/databrowser/view/cens_21ctz_r3/default/table",
+     "format": "HTML",
+     "mediaType": "text/html",
+     "byteSize": "",
+     "title": "K dispozícii sú aj tabuľky, grafy a vizualizácie máp.",
+     "distributionDetails": [
+      {
+       "distributionId": "596ac938-bc38-40e4-a22c-73916b837a6f",
+       "nodeId": "83",
+       "title": "Table, graphs and map visualizations are also available.",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "c5eeeeb8-6028-45f9-adbe-564093df9c30",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/cens_21ctz_r3?format=tsv&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/cens_21ctz_r3?format=tsv&compressed=true",
+     "format": "TSV",
+     "mediaType": "text/tab-separated-values",
+     "byteSize": "95745940",
+     "title": "Descargar conjunto de datos en formato TSV",
+     "distributionDetails": [
+      {
+       "distributionId": "c5eeeeb8-6028-45f9-adbe-564093df9c30",
+       "nodeId": "83",
+       "title": "Download dataset in TSV format",
+       "language": "en"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "facddd4a-e22d-470c-ac2a-54b2ed21cf93-99",
+   "identifier": "isoc_r_gov_i",
+   "otherIdentifier": [
+    "https://doi.org/10.2908/ISOC_R_GOV_I"
+   ],
+   "landingPage": "https://ec.europa.eu/eurostat/databrowser/product/page/isoc_r_gov_i",
+   "nodeID": "99",
+   "nodeName": "Individuals who used the internet for interaction with public authorities",
+   "updateDate": "2026-04-17T00:00:00Z",
+   "title": "Άτομα που χρησιμοποίησαν το διαδίκτυο για αλληλεπίδραση με δημόσιες αρχές",
+   "distributions": [
+    {
+     "id": "2180c861-f01c-4c53-8bf2-5533c8d71501",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/dataflow/ESTAT/isoc_r_gov_i?references=descendants&detail=referencepartial&format=sdmx_2.1_generic&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/dataflow/ESTAT/isoc_r_gov_i?references=descendants&detail=referencepartial&format=sdmx_2.1_generic&compressed=true",
+     "format": "XML",
+     "mediaType": "application/xml",
+     "byteSize": "17279",
+     "title": "Download metadata in SDMX 2.1 format",
+     "distributionDetails": [
+      {
+       "distributionId": "2180c861-f01c-4c53-8bf2-5533c8d71501",
+       "nodeId": "99",
+       "title": "Download metadata in SDMX 2.1 format",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "248d5f8f-aa00-4a4e-9162-03c4343e6cd1",
+     "accessURL": "https://ec.europa.eu/eurostat/databrowser/view/isoc_r_gov_i/default/table",
+     "downloadURL": "https://ec.europa.eu/eurostat/databrowser/view/isoc_r_gov_i/default/table",
+     "format": "HTML",
+     "mediaType": "text/html",
+     "byteSize": "",
+     "title": "Na voljo so tudi tabele, grafi in vizualizacije zemljevidov.",
+     "distributionDetails": [
+      {
+       "distributionId": "248d5f8f-aa00-4a4e-9162-03c4343e6cd1",
+       "nodeId": "99",
+       "title": "Table, graphs and map visualizations are also available.",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "4e3b70e6-7dac-49fb-9c6d-69cc089e17c5",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/dataflow/ESTAT/isoc_r_gov_i?references=descendants&detail=referencepartial&format=sdmx_2.1_generic&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/dataflow/ESTAT/isoc_r_gov_i?references=descendants&detail=referencepartial&format=sdmx_2.1_generic&compressed=true",
+     "format": "XML",
+     "mediaType": "application/xml",
+     "byteSize": "17279",
+     "title": "Descargar metadatos en formato SDMX 2.1",
+     "distributionDetails": [
+      {
+       "distributionId": "4e3b70e6-7dac-49fb-9c6d-69cc089e17c5",
+       "nodeId": "99",
+       "title": "Download metadata in SDMX 2.1 format",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "759cb151-e70c-45db-bd79-6afb3483f11d",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/isoc_r_gov_i?format=SDMX-CSV&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/isoc_r_gov_i?format=SDMX-CSV&compressed=true",
+     "format": "CSV",
+     "mediaType": "text/csv",
+     "byteSize": "103097",
+     "title": "Download dataset in SDMX-CSV format",
+     "distributionDetails": [
+      {
+       "distributionId": "759cb151-e70c-45db-bd79-6afb3483f11d",
+       "nodeId": "99",
+       "title": "Download dataset in SDMX-CSV format",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "7a603022-1659-4495-a158-96f7ee394e81",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/isoc_r_gov_i?format=tsv&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/isoc_r_gov_i?format=tsv&compressed=true",
+     "format": "TSV",
+     "mediaType": "text/tab-separated-values",
+     "byteSize": "52332",
+     "title": "Scarica il set di dati in formato TSV",
+     "distributionDetails": [
+      {
+       "distributionId": "7a603022-1659-4495-a158-96f7ee394e81",
+       "nodeId": "99",
+       "title": "Download dataset in TSV format",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "847a41af-6e7c-452c-a67c-a0abdc11c825",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/isoc_r_gov_i?format=SDMX-CSV&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/isoc_r_gov_i?format=SDMX-CSV&compressed=true",
+     "format": "CSV",
+     "mediaType": "text/csv",
+     "byteSize": "103097",
+     "title": "Prenos nabora podatkov v formatu SDMX-CSV",
+     "distributionDetails": [
+      {
+       "distributionId": "847a41af-6e7c-452c-a67c-a0abdc11c825",
+       "nodeId": "99",
+       "title": "Download dataset in SDMX-CSV format",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "9e3d6271-2f0f-4c34-95e7-ddc27ba2165d",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/isoc_r_gov_i?format=sdmx_2.1_structured&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/isoc_r_gov_i?format=sdmx_2.1_structured&compressed=true",
+     "format": "XML",
+     "mediaType": "application/xml",
+     "byteSize": "79367",
+     "title": "Lataa datajoukko SDMX 2.1 -muodossa",
+     "distributionDetails": [
+      {
+       "distributionId": "9e3d6271-2f0f-4c34-95e7-ddc27ba2165d",
+       "nodeId": "99",
+       "title": "Download dataset in SDMX 2.1 format",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "afdb6624-024a-4c57-acff-d8f15de0359f",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/isoc_r_gov_i?format=sdmx_2.1_structured&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/isoc_r_gov_i?format=sdmx_2.1_structured&compressed=true",
+     "format": "XML",
+     "mediaType": "application/xml",
+     "byteSize": "79367",
+     "title": "Download dataset in SDMX 2.1 format",
+     "distributionDetails": [
+      {
+       "distributionId": "afdb6624-024a-4c57-acff-d8f15de0359f",
+       "nodeId": "99",
+       "title": "Download dataset in SDMX 2.1 format",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "c07d179b-c723-4c59-ab1c-adc05c0a1416",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/isoc_r_gov_i?format=tsv&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/isoc_r_gov_i?format=tsv&compressed=true",
+     "format": "TSV",
+     "mediaType": "text/tab-separated-values",
+     "byteSize": "52332",
+     "title": "Download dataset in TSV format",
+     "distributionDetails": [
+      {
+       "distributionId": "c07d179b-c723-4c59-ab1c-adc05c0a1416",
+       "nodeId": "99",
+       "title": "Download dataset in TSV format",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "caeaa977-6cb8-4a6a-9727-d5b3c36c1cdd",
+     "accessURL": "https://ec.europa.eu/eurostat/databrowser/view/isoc_r_gov_i/default/table",
+     "downloadURL": "https://ec.europa.eu/eurostat/databrowser/view/isoc_r_gov_i/default/table",
+     "format": "HTML",
+     "mediaType": "text/html",
+     "byteSize": "",
+     "title": "Tabellen, Grafiken und geografische Darstellungen sind ebenfalls verfügbar.",
+     "distributionDetails": [
+      {
+       "distributionId": "caeaa977-6cb8-4a6a-9727-d5b3c36c1cdd",
+       "nodeId": "99",
+       "title": "Table, graphs and map visualizations are also available.",
+       "language": "en"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "population-by-size-of-47d9befef19d-84",
+   "identifier": "cens_21lha_r3",
+   "otherIdentifier": [
+    "https://doi.org/10.2908/CENS_21LHA_R3"
+   ],
+   "landingPage": "https://ec.europa.eu/eurostat/databrowser/product/page/cens_21lha_r3",
+   "nodeID": "84",
+   "nodeName": "Population by size of the locality, housing arrangements and NUTS 3 region",
+   "updateDate": "2025-05-21T00:00:00Z",
+   "title": "Population by size of the locality, housing arrangements and NUTS 3 region",
+   "distributions": [
+    {
+     "id": "0014cd00-338b-4bb4-9c22-5aa4f28fc737",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/dataflow/ESTAT/cens_21lha_r3?references=descendants&detail=referencepartial&format=sdmx_2.1_generic&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/dataflow/ESTAT/cens_21lha_r3?references=descendants&detail=referencepartial&format=sdmx_2.1_generic&compressed=true",
+     "format": "XML",
+     "mediaType": "application/xml",
+     "byteSize": "51373",
+     "title": "Download metadata in SDMX 2.1 formaat",
+     "distributionDetails": [
+      {
+       "distributionId": "0014cd00-338b-4bb4-9c22-5aa4f28fc737",
+       "nodeId": "84",
+       "title": "Download metadata in SDMX 2.1 format",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "1512ffdc-16ab-4f8c-9c1e-3c32b557ee17",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/cens_21lha_r3?format=tsv&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/cens_21lha_r3?format=tsv&compressed=true",
+     "format": "TSV",
+     "mediaType": "text/tab-separated-values",
+     "byteSize": "1856079",
+     "title": "Íoslódáil tacar sonraí i bhformáid TSV",
+     "distributionDetails": [
+      {
+       "distributionId": "1512ffdc-16ab-4f8c-9c1e-3c32b557ee17",
+       "nodeId": "84",
+       "title": "Download dataset in TSV format",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "3f8a8077-948d-4a8b-a33a-0a7b85873044",
+     "accessURL": "https://ec.europa.eu/eurostat/databrowser/view/cens_21lha_r3/default/table",
+     "downloadURL": "https://ec.europa.eu/eurostat/databrowser/view/cens_21lha_r3/default/table",
+     "format": "HTML",
+     "mediaType": "text/html",
+     "byteSize": "",
+     "title": "Tabel, grafer og kort visualiseringer er også tilgængelige.",
+     "distributionDetails": [
+      {
+       "distributionId": "3f8a8077-948d-4a8b-a33a-0a7b85873044",
+       "nodeId": "84",
+       "title": "Table, graphs and map visualizations are also available.",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "5161eb92-5ee1-42a5-bbb0-f73b862d8ba0",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/cens_21lha_r3?format=sdmx_2.1_structured&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/cens_21lha_r3?format=sdmx_2.1_structured&compressed=true",
+     "format": "XML",
+     "mediaType": "application/xml",
+     "byteSize": "2243476",
+     "title": "Τηλεφόρτωση συνόλου δεδομένων σε μορφότυπο SDMX 2.1",
+     "distributionDetails": [
+      {
+       "distributionId": "5161eb92-5ee1-42a5-bbb0-f73b862d8ba0",
+       "nodeId": "84",
+       "title": "Download dataset in SDMX 2.1 format",
+       "language": "en"
+      }
+     ]
+    },
+    {
+     "id": "f34fe5d3-d9be-4cde-834b-ef0c179ff40b",
+     "accessURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/cens_21lha_r3?format=SDMX-CSV&compressed=true",
+     "downloadURL": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/cens_21lha_r3?format=SDMX-CSV&compressed=true",
+     "format": "CSV",
+     "mediaType": "text/csv",
+     "byteSize": "2042631",
+     "title": "Descargar conjunto de datos en formato SDMX-CSV",
+     "distributionDetails": [
+      {
+       "distributionId": "f34fe5d3-d9be-4cde-834b-ef0c179ff40b",
+       "nodeId": "84",
+       "title": "Download dataset in SDMX-CSV format",
+       "language": "en"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -65,6 +65,24 @@ module.exports = {
       accessUrl: [
         "regex:/sdmx/2\\.1/dataflow/"
       ]
+    },
+    // Idra (the catalogue that puts the distributions in Orion) asked which dataset a new distribution belongs to
+    // (utils/idraCatalog.js): with enabled, once a distribution of a dataset is stored (mapped successfully, with
+    // datapoints), the other distributions of that dataset (the metadata, other copies or formats) are skipped, without
+    // skippingParams (kept, they still apply when Idra cannot tell). The first time a dataset arrives its distributions
+    // are tried as without Idra: one without datapoints (the metadata) is not stored, the first with datapoints is kept.
+    // enabled false: the behaviour without Idra. baseUrl: up to /api/v1 (/client/cataloguesInfo and /client/search are
+    // added); headers: e.g. { Authorization: "Bearer ..." } if Idra asks for one. cacheTtl: the catalogue is read again
+    // after this; retryAfter: at most once in this time for an url not found or after a failure.
+    idra: {
+      enabled: false,
+      baseUrl: "https://<host>/Idra/api/v1",
+      timeout: 30000,
+      cacheTtl: 3600000,
+      retryAfter: 60000,
+      pageSize: 100,
+      language: "en",
+      headers: {}
     }
   },
   logLevel: "info",
