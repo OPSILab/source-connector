@@ -142,6 +142,46 @@ function requestParams(api, params) {
     return { params }
 }
 
+// A request of the records of an API, with `params` (api.queryParams, the dates of a window, the offset of a page):
+// a GET with them as query params, or, with api.method "post", a POST of api.body (an object: JSON; URLSearchParams: a
+// form) with them as query params. incrementalParams.in "body": the dates (startDateParam / endDateParam) go in the
+// body instead, added to api.body - only with method "post" (a GET has no body: the dates stay in the query string,
+// warned once).
+const warnedDatesIn = new Set()
+function warnDatesIn(api, message) {
+    if (warnedDatesIn.has(api.name))
+        return
+    warnedDatesIn.add(api.name)
+    logger.warn(`${api.name}: ${message}`)
+}
+function recordsRequest(api, url, headers, params) {
+    const post = typeof api.method == "string" && api.method.toLowerCase() === "post"
+    const dates = api.incrementalParams
+    const datesIn = dates?.in ?? "query"
+    if (datesIn !== "query" && datesIn !== "body")
+        warnDatesIn(api, `incrementalParams.in must be "query" or "body" (${JSON.stringify(datesIn)}): the dates are sent in the query string`)
+    else if (datesIn === "body" && !post)
+        warnDatesIn(api, `incrementalParams.in "body" needs method "post": the dates are sent in the query string`)
+    if (!post)
+        return httpClient.get(url, { headers, ...requestParams(api, params) })
+    if (datesIn !== "body" || !params)
+        return httpClient.post(url, api.body, { headers, ...requestParams(api, params) })
+    const keys = new Set([dates.startDateParam, dates.endDateParam].filter(key => key))
+    const query = {}, inBody = {}
+    for (const [key, value] of Object.entries(params))
+        (keys.has(key) ? inBody : query)[key] = value
+    let body
+    if (api.body instanceof URLSearchParams) {
+        body = new URLSearchParams(api.body)
+        for (const [key, value] of Object.entries(inBody))
+            for (const item of Array.isArray(value) ? value : [value])
+                body.append(key, item)
+    }
+    else
+        body = { ...(api.body && typeof api.body == "object" ? api.body : {}), ...inBody }
+    return httpClient.post(url, body, { headers, ...requestParams(api, query) })
+}
+
 // pagination.condition: is there another page? Asked with the answer as the API gave it (e.g. an object
 // { data, meta: { has_more } }: response => response.data.meta?.has_more) and, for an answer that is not a list, also as
 // a list of it (response.data[0]...: how the conditions saw it before, e.g. response => response.data[0]?.truncated).
@@ -374,7 +414,7 @@ async function pollWindow(api, url, headers, window, { currentDate, collector, l
     const params = { ...api.queryParams, ...window }
     let response
     try {
-        response = await dataRequest(api, headers, headers => httpClient.get(url, { headers, ...requestParams(api, params) }))
+        response = await dataRequest(api, headers, headers => recordsRequest(api, url, headers, params))
     }
     catch (error) {
         if (!isNotFound(error))
@@ -625,7 +665,7 @@ async function pollAPI(apis = config.apiConnectorConfig.apiUrls) {
                                 headers
                             })
                             try {
-                                response = await dataRequest(api, headers, headers => httpClient.get(api.url, { headers, ...requestParams(api, queryParams) }))
+                                response = await dataRequest(api, headers, headers => recordsRequest(api, api.url, headers, queryParams))
                             }
                             catch (error) {
                                 if (!api.incremental || !isNotFound(error))
@@ -693,7 +733,7 @@ async function pollAPI(apis = config.apiConnectorConfig.apiUrls) {
                 }
                 else {
                     const collector = createCollector(api.url, "api")
-                    const response = await dataRequest(api, headers, headers => api.method?.toLowerCase() === "post" ? httpClient.post(api.url, api.body, { headers }) : httpClient.get(api.url, { headers }))
+                    const response = await dataRequest(api, headers, headers => recordsRequest(api, api.url, headers))
                     logger.info("api ", api.url, "called with ", {
                         headers
                     }, { response: response?.data?.length || response.data || "no response" })
