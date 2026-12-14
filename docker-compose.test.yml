@@ -32,8 +32,10 @@ services:
     tmpfs:
       - /data/db
     healthcheck:
-      # the replica set initiated at the first check (one member; the tests connect with directConnection=true)
-      test: ["CMD", "mongo", "--quiet", "--eval", "try { rs.status().ok } catch (e) { rs.initiate({ _id: 'rs0', members: [{ _id: 0, host: 'localhost:27017' }] }).ok }"]
+      # the replica set initiated at the first check (one member; the tests connect with directConnection=true): in the
+      # mongo shell of 4.4 rs.status() does not throw on a node not initiated yet, it answers ok 0 (code 94).
+      # Healthy only once the node is primary (a few seconds after the initiate): before, the writes fail "not primary"
+      test: ["CMD", "mongo", "--quiet", "--eval", "var cfg = { _id: 'rs0', members: [{ _id: 0, host: 'localhost:27017' }] }; try { if (!rs.status().ok) rs.initiate(cfg) } catch (e) { rs.initiate(cfg) } quit(db.isMaster().ismaster ? 0 : 1)"]
       interval: 2s
       timeout: 5s
       retries: 30

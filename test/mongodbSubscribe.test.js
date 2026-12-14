@@ -42,8 +42,16 @@ before(async () => {
     client = new MongoClient(RS_URL, { serverSelectionTimeoutMS: 3000 })
     try {
         await client.connect()
-        const hello = await client.db("admin").command({ hello: 1 })
-        available = !!hello.setName
+        // a replica set just started (the CI): initiated by the healthcheck of mongo-rs, it becomes primary a few
+        // seconds later; writing before that fails with "not primary"
+        const end = Date.now() + 30000
+        for (; ;) {
+            const hello = await client.db("admin").command({ hello: 1 })
+            available = !!hello.setName && !!hello.isWritablePrimary
+            if (available || Date.now() > end)
+                break
+            await new Promise(resolve => setTimeout(resolve, 500))
+        }
     }
     catch { }
     events = client.db(SOURCE_DB).collection("events")
@@ -64,7 +72,8 @@ afterEach(async () => {
     await mongodb.stop()
     resetConfig()
 })
-const skip = t => !available && t.skip("no replica set for the tests (MONGO_RS_TEST_URL, or npm run test:db)")
+// true when skipped (t.skip only marks the test: the caller returns)
+const skip = t => !available && (t.skip("no replica set for the tests (MONGO_RS_TEST_URL, or npm run test:db)"), true)
 
 describe("subscribe (change streams)", () => {
     test("read first, then insert / update / replace / delete as they happen; the resume token kept", async t => {

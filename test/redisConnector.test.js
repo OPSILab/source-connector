@@ -42,7 +42,8 @@ beforeEach(async () => {
         await redis.flushdb()
 })
 
-const skipWithout = t => !available && t.skip(`no Redis at ${REDIS_URL} (npm run test:db, or REDIS_TEST_URL)`)
+// true when skipped (t.skip only marks the test: the caller returns)
+const skipWithout = t => !available && (t.skip(`no Redis at ${REDIS_URL} (npm run test:db, or REDIS_TEST_URL)`), true)
 
 describe("keys (match)", () => {
     test("one document per key, by type; read again: replaced", async t => {
