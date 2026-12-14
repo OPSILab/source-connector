@@ -122,7 +122,7 @@ async function bulkInChunks(Model, ops) {
 
 // acc = { [key]: { [stringifiedValue]: [visibility, ...] } }  (same shape produced by common.getEntries)
 // keysOnly = { [key]: [visibility, ...] }: keys whose values are not indexed (no values / entries for them)
-// connector: api | orion | minio (undefined only in old callers / tests: refs without connector)
+// connector: api | orion | minio | sql | cassandra | redis | mongodb | elasticsearch | kafka (undefined only in old callers / tests: refs without connector)
 // format: object | json | csv | geojson, see entriesFormat (undefined only in old callers / tests)
 async function writeAccumulator(acc, origin, keysOnly = {}, connector, format) {
   if (connector !== undefined && !CONNECTORS.includes(connector))

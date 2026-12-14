@@ -90,7 +90,7 @@ module.exports = {
   doNotSyncAtStart: false,
   upsertRecords: true,
   delays: 1,
-  queryAllowedExtensions: ["csv", "json", "geojson"],
+  queryAllowedExtensions: ["csv", "json", "geojson"], // also "parquet": the Parquet files (utils/parquetFiles.js)
   parseCompatibilityMode: 0,
   port: 3000,
   // One config.js for both services on the same machine: sourceConnectorPort is the port of the Source-Connector (it wins over port),
@@ -148,7 +148,13 @@ module.exports = {
   sourceConnectors: {
     minioConnector: true,
     orionConnector: true,
-    apiConnector: true
+    apiConnector: true,
+    sqlConnector: false,       // the tables of sqlConnectorConfig (below)
+    cassandraConnector: false, // the tables of cassandraConnectorConfig
+    redisConnector: false,     // the keys and streams of redisConnectorConfig
+    mongodbConnector: false,   // the collections of other MongoDB servers of mongodbConnectorConfig
+    elasticsearchConnector: false, // the Elasticsearch / OpenSearch indices of elasticsearchConnectorConfig
+    kafkaConnector: false      // the Kafka topics of kafkaConnectorConfig (Debezium too)
   },
   queryOptions: {
     simpleSearch: true,
@@ -160,10 +166,19 @@ module.exports = {
   // same collection names. toMongo / toPostgres: where the connector's data is written. Every name must be different.
   // MinIO: one PostgreSQL table per bucket, as before. Moving from the single `sources` collection:
   // scripts/migrateCollections.js
+  // sql, cassandra, redis, mongodb, elasticsearch, kafka: the data of the external sources (sqlConnector,
+  // cassandraConnector, redisConnector, mongodbConnector, elasticsearchConnector, kafkaConnector); the Query-Engine searches them once its own config.collections has the same
+  // entry.
   collections: {
     api: { mongo: "sources", toMongo: true, postgres: "sources", toPostgres: true },
     orion: { mongo: "datapoints", toMongo: true, postgres: "datapoints", toPostgres: false },
-    minio: { mongo: "minio", toMongo: true, toPostgres: true }
+    minio: { mongo: "minio", toMongo: true, toPostgres: true },
+    sql: { mongo: "sql", toMongo: true, postgres: "sql_records", toPostgres: false },
+    cassandra: { mongo: "cassandra", toMongo: true, postgres: "cassandra_records", toPostgres: false },
+    redis: { mongo: "redis", toMongo: true, postgres: "redis_records", toPostgres: false },
+    mongodb: { mongo: "mongodb", toMongo: true, postgres: "mongodb_records", toPostgres: false },
+    elasticsearch: { mongo: "elasticsearch", toMongo: true, postgres: "elasticsearch_records", toPostgres: false },
+    kafka: { mongo: "kafka", toMongo: true, postgres: "kafka_records", toPostgres: false }
   },
   apiConnectorConfig: {
     upsertRecords: false,
@@ -172,7 +187,11 @@ module.exports = {
       {
         name: "Example API",
         url: "https://example.com/api/data",
+        // mapID: "my-map",          // optional: the answer mapped by the Data Model Mapper (mapEndpoint) before it is stored
+        // mapSourceDataType: "json", // csv / xml...: an answer that is text, sent as it is
+        // mapBatchSize: 1000,        // items per request to the mapper
         headers: {
+          // "X-Scope-OrgID": "tenant-a",   // a plain text value: sent as it is (e.g. the tenant of a Loki)
           "Authorization": {
             type: "bearerToken",
             authProfile: "basic",
@@ -218,5 +237,111 @@ module.exports = {
                 url: "https://url-to-use-batch/{batch}"
             }
     ]*/
+  },
+  // The rows of tables of external databases (inputConnectors/sqlConnector.js), with sourceConnectors.sqlConnector:
+  // into collections.sql, every pollInterval ms. client: postgres | redshift | mysql | mariadb | mssql | oracle | clickhouse | snowflake | bigquery.
+  // table (schema.table) or query (one SELECT, without ORDER BY). idColumn: the sourceId of the documents.
+  // incrementalColumn: each poll reads only the rows with a greater value (startValue: the first poll from it);
+  // without it, every poll reads the whole table and replaces it. Use a database user that can only read; the
+  // passwords stay here, never in the documents.
+  sqlConnectorConfig: {
+    pollInterval: 1000 * 60 * 60 * 24,
+    batchSize: 1000,
+    tables: [
+      // {
+      //   name: "Events of the municipality",
+      //   client: "postgres",
+      //   connection: { host: "db.example.org", port: 5432, database: "city", user: "reader", password: "", ssl: false },
+      //   table: "public.events",
+      //   idColumn: "id",
+      //   incrementalColumn: "updated_at",
+      //   startValue: "2026-01-01"
+      // }
+    ]
+  },
+  // The rows of Cassandra tables (inputConnectors/cassandraConnector.js), with sourceConnectors.cassandraConnector:
+  // into collections.cassandra, every pollInterval ms, each poll the whole table (or CQL query) replacing it.
+  // connection.host: one host or a list; localDataCenter: the data center of the hosts (e.g. "datacenter1").
+  cassandraConnectorConfig: {
+    pollInterval: 1000 * 60 * 60 * 24,
+    fetchSize: 1000,
+    tables: [
+      // {
+      //   name: "Readings",
+      //   connection: { host: "cassandra.example.org", port: 9042, localDataCenter: "datacenter1", user: "reader", password: "" },
+      //   table: "iot.readings",          // keyspace.table, or query: "SELECT ... FROM iot.readings WHERE ..."
+      //   idColumns: ["sensor", "time"]   // optional: the sourceId of the documents
+      // }
+    ]
+  },
+  // The keys and the streams of Redis (inputConnectors/redisConnector.js), with sourceConnectors.redisConnector: into
+  // collections.redis, every pollInterval ms. match: the keys of a pattern, one document each, replaced at every poll;
+  // stream: the entries of a stream, only the new ones at each poll; with subscribe: true, as they arrive (no polls).
+  redisConnectorConfig: {
+    pollInterval: 1000 * 60 * 60,
+    batchSize: 500,
+    retryInterval: 1000 * 60, // a followed stream whose server does not answer: tried again after this
+    sources: [
+      // { name: "Sensors", connection: { host: "redis.example.org", port: 6379, db: 0, password: "" }, match: "sensor:*" },
+      // { name: "Readings", connection: { host: "redis.example.org", port: 6379, db: 0, password: "" }, stream: "readings" },
+      // { name: "Live", connection: { host: "redis.example.org" }, stream: "live", subscribe: true }
+    ]
+  },
+  // The documents of collections of other MongoDB servers (inputConnectors/mongodbConnector.js), with
+  // sourceConnectors.mongodbConnector: into collections.mongodb, every pollInterval ms. filter: a query (reading
+  // operators only). incrementalField: each poll reads only the documents with a greater value (startValue: the first
+  // poll from it); without it, every poll reads the whole collection and replaces it. subscribe: true (a replica set):
+  // read once, then its changes as they happen (change streams), no polls.
+  mongodbConnectorConfig: {
+    pollInterval: 1000 * 60 * 60 * 24,
+    batchSize: 1000,
+    retryInterval: 1000 * 60, // a followed source whose server does not answer: tried again after this
+    sources: [
+      // {
+      //   name: "Events",
+      //   connection: { uri: "mongodb://reader:password@db.example.org:27017/?authSource=admin" },
+      //   database: "city", collection: "events",
+      //   filter: { status: "published" },
+      //   incrementalField: "updatedAt",
+      //   subscribe: false
+      // }
+    ]
+  },
+  // The documents of Elasticsearch / OpenSearch indices (inputConnectors/elasticsearchConnector.js), with
+  // sourceConnectors.elasticsearchConnector: into collections.elasticsearch, every pollInterval ms. query: a query of the
+  // Query DSL. incrementalField: each poll reads only the documents with a greater value (startValue: the first poll
+  // from it); without it, every poll reads the whole index and replaces it.
+  elasticsearchConnectorConfig: {
+    pollInterval: 1000 * 60 * 60 * 24,
+    batchSize: 1000,
+    indices: [
+      // {
+      //   name: "Events",
+      //   client: "elasticsearch", // or opensearch
+      //   connection: { url: "https://es.example.org:9200", user: "reader", password: "" }, // or apiKey: "..."
+      //   index: "events",
+      //   query: { term: { status: "published" } },
+      //   incrementalField: "@timestamp"
+      // }
+    ]
+  },
+  // The messages of Kafka topics (inputConnectors/kafkaConnector.js), with sourceConnectors.kafkaConnector: into
+  // collections.kafka as they arrive (a consumer per topic, in the consumer group groupId: the position is committed in
+  // Kafka). format: json / text / debezium (the change events of Debezium: the rows of the table). mode: append (every
+  // message a document) / upsert (one per key, the latest). fromBeginning: the first time, the whole topic.
+  kafkaConnectorConfig: {
+    clientId: "source-connector",
+    batchSize: 500,
+    retryInterval: 1000 * 60, // brokers that do not answer at the start: tried again after this
+    topics: [
+      // {
+      //   name: "Orders",
+      //   connection: { brokers: ["kafka:9092"], ssl: false }, // sasl: { mechanism: "scram-sha-512", username: "reader", password: "" }
+      //   topic: "orders",
+      //   format: "json",
+      //   mode: "append",
+      //   fromBeginning: true
+      // }
+    ]
   }
 }

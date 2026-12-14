@@ -3,7 +3,12 @@
 #   npm test
 #   npm run test:db:down   stop and remove them (data lives in tmpfs, nothing is kept)
 # Also used by .github/workflows/tests-source-connector.yml.
-# Ports 27018 / 5434, not the default ones: they don't clash with a local MongoDB / PostgreSQL.
+# Ports 27018 / 5434 / 3307 / 6380, not the default ones: they don't clash with a local MongoDB / PostgreSQL / MySQL /
+# Redis. mariadb: a database read by the sqlConnector tests (MYSQL_TEST_URL); PostgreSQL is read from the postgres one.
+# redis: read by the redisConnector tests (REDIS_TEST_URL). mongo-rs: a one-node replica set on 27020 for the change
+# streams of the mongodbConnector with subscribe (MONGO_RS_TEST_URL). clickhouse: HTTP on 8124, read by the
+# sqlConnector tests (CLICKHOUSE_TEST_URL). Cassandra is not started (heavy): its tests use a
+# fake client, and a real one only with CASSANDRA_TEST_HOST.
 name: source-connector-test
 
 services:
@@ -19,6 +24,20 @@ services:
       timeout: 5s
       retries: 30
 
+  mongo-rs:
+    image: mongo:4.4
+    command: ["--replSet", "rs0", "--bind_ip_all"]
+    ports:
+      - "27020:27017"
+    tmpfs:
+      - /data/db
+    healthcheck:
+      # the replica set initiated at the first check (one member; the tests connect with directConnection=true)
+      test: ["CMD", "mongo", "--quiet", "--eval", "try { rs.status().ok } catch (e) { rs.initiate({ _id: 'rs0', members: [{ _id: 0, host: 'localhost:27017' }] }).ok }"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
   postgres:
     image: postgres:16
     environment:
@@ -30,6 +49,45 @@ services:
     healthcheck:
       # over TCP: during its first initialisation the image runs a temporary server on the unix socket only
       test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  mariadb:
+    image: mariadb:11
+    environment:
+      MARIADB_ROOT_PASSWORD: test
+    ports:
+      - "3307:3306"
+    tmpfs:
+      - /var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  clickhouse:
+    image: clickhouse/clickhouse-server:24.8
+    environment:
+      CLICKHOUSE_SKIP_USER_SETUP: "1" # the default user, no password, reachable from the host
+    ports:
+      - "8124:8123"
+    tmpfs:
+      - /var/lib/clickhouse
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8123/ping"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  redis:
+    image: redis:7
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    ports:
+      - "6380:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
       interval: 2s
       timeout: 5s
       retries: 30

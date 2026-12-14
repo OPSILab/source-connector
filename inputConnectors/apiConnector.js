@@ -9,6 +9,7 @@ const pollStatus = require('../utils/pollStatus')
 const incrementalState = require('../utils/incrementalState')
 const snapshot = require('../utils/snapshotRecords')
 const { hideFields, hiddenPaths } = require('../utils/hideFields')
+const { mappingOf, mapItems } = require('../utils/dataMapper')
 let tokens = {}
 
 const DAY = 1000 * 60 * 60 * 24
@@ -299,12 +300,29 @@ async function storedRecords(origin) {
     return []
 }
 
+// An API with a mapID: the items of its answer mapped by the Data Model Mapper (utils/dataMapper.js, POST mapEndpoint
+// with the data in the body, the token of utils/keycloak.js) before they are stored; after the hideFields (the mapper
+// gets the pseudonyms), before the dates of the request are added. An error of the mapper: nothing of that answer
+// stored (as an incomplete answer). Without a mapID: the items as they are. mapSourceDataType (default json): an
+// answer that is text (csv, xml...) is sent as it is.
+async function mappedItems(api, items) {
+    const mapping = mappingOf(api)
+    if (!mapping)
+        return items
+    const { updateJWT } = require('../utils/keycloak')
+    const data = mapping.sourceDataType != "json" && items.length == 1 && typeof items[0] == "string" ? items[0] : items
+    const mapped = await mapItems(data, { ...mapping, endpoint: config.mapEndpoint, getToken: force => updateJWT(force) })
+    logger.info(`${api.name} API: ${items.length} item(s) mapped with the map ${mapping.mapID}: ${mapped.length} object(s)`)
+    return mapped
+}
+
 // A non incremental poll of `url` (an API, an element of a batch API, every page of a paginated API). Every record
 // stored gets datePolled. upsertRecords (of the API, else of apiConnectorConfig): the records of the url replaced by
 // the answer, as before. Otherwise what the answer adds to the records already stored: by order, else as configured
 // in unalignedAnswer ("append" / "upsert", of the API, else of apiConnectorConfig), else by count
 // (utils/snapshotRecords.js). dropId: the _id of the API records is dropped (they are not stored with it).
 async function storeSnapshot(api, url, items, { collector, logName = `${api.name} API`, sqlName, currentDate = new Date(), dropId = false } = {}) {
+    items = await mappedItems(api, items) // before anything stored is touched: a mapper that fails keeps them
     const records = items.map(item => item !== null && typeof item === "object" && !Array.isArray(item) ? item : { raw: item })
     if (dropId)
         records.forEach(item => delete item._id)
@@ -424,6 +442,7 @@ async function pollWindow(api, url, headers, window, { currentDate, collector, l
     }
     if (!Array.isArray(response.data))
         response.data = [response.data]
+    response.data = await mappedItems(api, response.data)
     addRequestDates(response.data, api, params)
     if (response.data.length > 0) {
         logger.info(`Data from ${logName}:`, response.data.length)
@@ -473,7 +492,8 @@ function logPollError(label, error) {
         logger.error(error)
 }
 
-// The headers of the requests of an API; the bearer tokens got from their authUrl (cached until they expire).
+// The headers of the requests of an API; the bearer tokens got from their authUrl (cached until they expire), the
+// basic auth with alwaysSend, and the plain text values sent as they are (e.g. "X-Scope-OrgID": "tenant-a" for Loki).
 // renew: the tokens that come from an authUrl are asked again (after a 401)
 async function apiHeaders(api, { renew = false } = {}) {
     if (renew)
@@ -484,8 +504,12 @@ async function apiHeaders(api, { renew = false } = {}) {
                 delete api.headers[header].expiry
             }
     const headers = {}
+    // the plain values first: a token or a basic auth of the same name wins
     for (const header in api.headers)
-        if (api.headers[header].type === "bearerToken") {
+        if (typeof api.headers[header] == "string" || typeof api.headers[header] == "number")
+            headers[header] = String(api.headers[header])
+    for (const header in api.headers)
+        if (api.headers[header]?.type === "bearerToken") {
             if (!api.headers[header].value || (api.headers[header].expiry && new Date() > new Date(api.headers[header].expiry))) {
                 if (tokens[api.headers[header].authUrl.value] && tokens[api.headers[header].authUrl.value].expiry && new Date() < new Date(tokens[api.headers[header].authUrl.value].expiry)) {
                     api.headers[header].value = tokens[api.headers[header].authUrl.value].token
@@ -681,12 +705,16 @@ async function pollAPI(apis = config.apiConnectorConfig.apiUrls) {
                             if (response.data) {
                                 if (!Array.isArray(response.data))
                                     response.data = [response.data]
+                                // with a mapID the page is stored mapped; response.data stays as the API answered it,
+                                // for the pagination (offsetValue from the response, condition). Non incremental: the
+                                // pages mapped together by storeSnapshot
+                                const pageItems = api.incremental ? await mappedItems(api, response.data) : response.data
                                 if (api.incremental) // the params of this page (a cursor offset may be the start date)
-                                    addRequestDates(response.data, api, queryParams)
+                                    addRequestDates(pageItems, api, queryParams)
                                 if (!api.incremental)
                                     snapshotItems.push(...response.data)
                                 else {
-                                    const insertingData = response.data.map(item => makeItem({ ...item, datePolled: currentDate }, api.url))
+                                    const insertingData = pageItems.map(item => makeItem({ ...item, datePolled: currentDate }, api.url))
                                     if (insertingData.length > 0) {
                                         const stored = await storeRecords(insertingData, api.url, { collector, logName: api.name })
                                         await pollStatus.markPending(api.url, currentDate, stored)

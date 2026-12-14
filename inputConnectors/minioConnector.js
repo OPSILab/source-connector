@@ -14,6 +14,7 @@ const minioSettings = () => collectionSettings("minio")
 const minioClient = new Minio.Client(minioConfig)
 const logger = require('percocologger')
 const log = logger.info
+const { isParquet, parquetRows } = require('../utils/parquetFiles')
 process.queryEngine = { updatedOwners: {} }
 const client = require("./postgresConnector");
 const httpClient = require('../utils/httpClient')
@@ -218,6 +219,22 @@ async function getObject(bucketName, objectName, format) {
       errorMessage = err
       log(err)
       return err
+    }
+
+    // Parquet: binary, read whole and parsed (utils/parquetFiles.js): an array of rows, as a JSON array
+    if (isParquet(format)) {
+      const chunks = []
+      dataStream.on('data', chunk => chunks.push(chunk))
+      dataStream.on('end', () => {
+        parquetRows(Buffer.concat(chunks))
+          .then(rows => { resultMessage = rows.length ? rows : "Empty file" })
+          .catch(error => {
+            log("Parquet file " + objectName + " could not be read: " + (error?.message || error))
+            errorMessage = error
+          })
+      })
+      dataStream.on('error', error => { errorMessage = error })
+      return
     }
 
     let objectData = '';

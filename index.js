@@ -28,6 +28,18 @@ mongoose.connect(config.mongo, { useNewUrlParser: true, useUnifiedTopology: true
             })
         if (config.sourceConnectors.apiConnector)
             require("./inputConnectors/apiConnector")
+        if (config.sourceConnectors.sqlConnector)
+            require("./inputConnectors/sqlConnector").start()
+        if (config.sourceConnectors.cassandraConnector)
+            require("./inputConnectors/cassandraConnector").start()
+        if (config.sourceConnectors.redisConnector)
+            require("./inputConnectors/redisConnector").start()
+        if (config.sourceConnectors.mongodbConnector)
+            require("./inputConnectors/mongodbConnector").start()
+        if (config.sourceConnectors.elasticsearchConnector)
+            require("./inputConnectors/elasticsearchConnector").start()
+        if (config.sourceConnectors.kafkaConnector)
+            require("./inputConnectors/kafkaConnector").start()
     });
     logger.info(`Node.js version: ${process.version}`);
 })

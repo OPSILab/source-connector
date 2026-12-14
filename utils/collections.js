@@ -3,6 +3,15 @@
 //   api    apiConnector records                     mongo "sources",    postgres "sources"
 //   orion  Orion datasets (datapoints and records)  mongo "datapoints", postgres "datapoints"
 //   minio  MinIO files                              mongo "minio",      postgres: one table per bucket
+//   sql    rows of external databases (sqlConnector) mongo "sql",        postgres "sql_records"
+//   cassandra  rows of Cassandra tables              mongo "cassandra",  postgres "cassandra_records"
+//   redis  keys and stream entries of Redis           mongo "redis",      postgres "redis_records"
+//   mongodb  documents of other MongoDB servers       mongo "mongodb",    postgres "mongodb_records"
+//   elasticsearch  documents of Elasticsearch / OpenSearch indices   mongo "elasticsearch", postgres "elasticsearch_records"
+//   kafka  messages of Kafka topics (kafkaConnector)   mongo "kafka",      postgres "kafka_records"
+//
+// A new connector: its id here and in DEFAULTS / ORIGIN_FIELD / collectionModel, its defaults in config.template.js.
+// The Query-Engine searches it once its config.collections declares it (same mongo name).
 //
 // toMongo / toPostgres choose where each connector writes. queryOptions.advancedSearch === false turns every MongoDB
 // write off and queryOptions.SQLQuery === false every PostgreSQL write (they were the global switches before).
@@ -10,17 +19,25 @@
 
 const config = require("../config")
 
-const CONNECTORS = ["api", "orion", "minio"]
+const CONNECTORS = ["api", "orion", "minio", "sql", "cassandra", "redis", "mongodb", "elasticsearch", "kafka"]
 
 const DEFAULTS = {
     api: { mongo: "sources", toMongo: true, postgres: "sources", toPostgres: true },
     orion: { mongo: "datapoints", toMongo: true, postgres: "datapoints", toPostgres: false },
-    minio: { mongo: "minio", toMongo: true, toPostgres: true }
+    minio: { mongo: "minio", toMongo: true, toPostgres: true },
+    sql: { mongo: "sql", toMongo: true, postgres: "sql_records", toPostgres: false },
+    cassandra: { mongo: "cassandra", toMongo: true, postgres: "cassandra_records", toPostgres: false },
+    redis: { mongo: "redis", toMongo: true, postgres: "redis_records", toPostgres: false },
+    mongodb: { mongo: "mongodb", toMongo: true, postgres: "mongodb_records", toPostgres: false },
+    elasticsearch: { mongo: "elasticsearch", toMongo: true, postgres: "elasticsearch_records", toPostgres: false },
+    kafka: { mongo: "kafka", toMongo: true, postgres: "kafka_records", toPostgres: false }
 }
 
 // The field holding the origin (url) of a record: replace / rebuild / remove work by origin.
 // MinIO documents have no such field: their origin is the file (see minioConnector.minioOrigin).
-const ORIGIN_FIELD = { api: "source", orion: "fromUrl" }
+// sql, cassandra, redis, mongodb, elasticsearch, kafka: the database and table (or topic) (or query, keys, stream) the documents come from, without credentials
+// (utils/rowDocuments.js).
+const ORIGIN_FIELD = { api: "source", orion: "fromUrl", sql: "source", cassandra: "source", redis: "source", mongodb: "source", elasticsearch: "source", kafka: "source" }
 
 const SQL_NAME = /^[a-zA-Z_][a-zA-Z0-9_]*$/
 
@@ -67,7 +84,7 @@ function validateCollections() {
 function collectionModel(connector) {
     const models = require("../api/models/Models")
     const { mongo } = collectionSettings(connector)
-    return { api: models.recordModel, orion: models.datapointModel, minio: models.minioModel }[connector](mongo)
+    return { api: models.recordModel, orion: models.datapointModel, minio: models.minioModel, sql: models.rowModel, cassandra: models.rowModel, redis: models.rowModel, mongodb: models.rowModel, elasticsearch: models.rowModel, kafka: models.rowModel }[connector](mongo)
 }
 
 // PostgreSQL table of a MinIO bucket (one per bucket): its name, unless reserved - the tables of the other connectors
@@ -77,7 +94,7 @@ function collectionModel(connector) {
 function bucketTable(name) {
     if (typeof name !== "string" || !SQL_NAME.test(name))
         throw new Error("Invalid table name")
-    const reserved = new Set(["default", "status", "sources", "users", "credentials", ...["api", "orion"].map(c => collectionSettings(c).postgres)])
+    const reserved = new Set(["default", "status", "sources", "users", "credentials", ...CONNECTORS.filter(c => c != "minio").map(c => collectionSettings(c).postgres)])
     return reserved.has(name) ? name + "_table" : name
 }
 
