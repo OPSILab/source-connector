@@ -12,6 +12,7 @@ const { stub, load, config, resetConfig } = require("./helpers/env")
 const { test, describe, before, beforeEach } = require("node:test")
 const assert = require("node:assert/strict")
 const httpClient = require("../utils/httpClient")
+const dmm = require("../utils/dmmEndpoints")
 
 const ORION = require("./fixtures/orion-eurostat/orion-sdmx-distributions.json")
 const STORED = require("./fixtures/orion-eurostat/stored-entities.json")
@@ -63,7 +64,7 @@ beforeEach(() => {
             const offset = Number(new URL(url).searchParams.get("offset") || 0)
             return { data: structuredClone(orion.slice(offset, offset + 1000)), headers: { "ngsild-results-count": String(orion.length) } }
         }
-        if (url == config.getMapEndpoint) {
+        if (url == dmm.endpoint("getMapEndpoint")) {
             synchronized.push(options.params.description)
             throw Object.assign(new Error("no map"), { response: { status: 404 } })
         }
@@ -75,7 +76,7 @@ beforeEach(() => {
             results.push(await notify(body))
             return { data: "OK" }
         }
-        if (url == config.parseEndpoint || url == config.mapEndpoint)
+        if (url == dmm.endpoint("parseEndpoint") || url == dmm.endpoint("mapEndpoint"))
             throw new Error("the mapper is not available in the tests")
         throw new Error("unexpected POST " + url)
     }

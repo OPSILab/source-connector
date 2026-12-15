@@ -7,6 +7,13 @@ function getEndpointVersionApi(subId) {
     return (config.orion.apiVersion == "v2" || (subId && !subId.startsWith("urn:ngsi-ld:Subscription:")) ? "/v2/subscriptions" : "/ngsi-ld/v1/subscriptions")
 }
 
+// The attributes the NGSI-LD subscription watches: orion.watchedAttributes, or (not set, or an empty list) the attribute
+// with the address of the data, attrWithUrl (default datasetUrl)
+function watchedAttributes() {
+    const list = config.orion?.watchedAttributes
+    return Array.isArray(list) && list.length ? list : [config.orion?.attrWithUrl || "datasetUrl"]
+}
+
 function runSubscription() {
     createOrionSubscription({
         orionBaseUrl: config.orion?.orionBaseUrl || 'http://localhost:1027',
@@ -47,7 +54,7 @@ async function createOrionSubscription({
                     type: config.orion.subscribeType || "Thing"
                 }
             ],
-            watchedAttributes: config.orion.watchedAttributes || [config.orion.attrWithUrl],
+            watchedAttributes: watchedAttributes(),
             notification: {
                 endpoint: {
                     uri: config.orion.notificationUrl,
@@ -125,8 +132,8 @@ function typesCheck(subTypes) {
 }
 
 function attributesCheck(subAttributes) {
-    const sortedActuallyWatchedAttributes = [...subAttributes].sort();
-    const sortedDesiredWatchedAttributes = [...config.orion.watchedAttributes].sort();
+    const sortedActuallyWatchedAttributes = [...(subAttributes || [])].sort();
+    const sortedDesiredWatchedAttributes = [...watchedAttributes()].sort();
 
     if (sortedActuallyWatchedAttributes.length !== sortedDesiredWatchedAttributes.length) return false;
     return sortedActuallyWatchedAttributes.every((val, i) => val === sortedDesiredWatchedAttributes[i]);
@@ -165,4 +172,4 @@ async function checkMultipleSubscriptions(notificationUrl) {
     return count;
 }
 
-module.exports = { createOrionSubscription, getEndpointVersionApi };
+module.exports = { createOrionSubscription, getEndpointVersionApi, watchedAttributes, attributesCheck };

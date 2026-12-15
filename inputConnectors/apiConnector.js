@@ -1,6 +1,7 @@
 const config = require('../config')
 const logger = require('percocologger')
 const httpClient = require('../utils/httpClient')
+const dmm = require('../utils/dmmEndpoints')
 const { createCollector } = require('../utils/entriesStore')
 const { makeItem, clearOrigin, storeRecords, pgQuery, waitForPostgreInit, ensurePgTable } = require('../utils/sourceRecords')
 const { collectionSettings, collectionModel } = require('../utils/collections')
@@ -311,7 +312,7 @@ async function mappedItems(api, items) {
         return items
     const { updateJWT } = require('../utils/keycloak')
     const data = mapping.sourceDataType != "json" && items.length == 1 && typeof items[0] == "string" ? items[0] : items
-    const mapped = await mapItems(data, { ...mapping, endpoint: config.mapEndpoint, getToken: force => updateJWT(force) })
+    const mapped = await mapItems(data, { ...mapping, endpoint: dmm.endpoint("mapEndpoint"), getToken: force => updateJWT(force) })
     logger.info(`${api.name} API: ${items.length} item(s) mapped with the map ${mapping.mapID}: ${mapped.length} object(s)`)
     return mapped
 }

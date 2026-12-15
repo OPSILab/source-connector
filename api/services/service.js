@@ -4,6 +4,7 @@ const Dimensions = require("../models/Dimensions");
 const config = require("../../config");
 const minioWriter = require("../../inputConnectors/minioConnector");
 const httpClient = require("../../utils/httpClient");
+const dmm = require("../../utils/dmmEndpoints");
 const http = require("http");
 const https = require("https");
 const fs = require("fs");
@@ -92,9 +93,9 @@ function extractDownloadURL(ent) {
   return downloadURL
 }
 
-const sessionEndpoint = () => config.sessionEndpoint || "http://localhost:5500/api/output?"
-const reportEndpoint = () => config.reportEndpoint || "http://localhost:5500/api/reportSync"
-const feedbackEndpoint = () => config.feedbackEndpoint || "http://localhost:5500/api/feedback"
+const sessionEndpoint = () => dmm.endpoint("sessionEndpoint")
+const reportEndpoint = () => dmm.endpoint("reportEndpoint")
+const feedbackEndpoint = () => dmm.endpoint("feedbackEndpoint")
 
 function withQuery(base, params) {
   const query = Object.entries(params).map(([key, value]) => key + "=" + encodeURIComponent(value)).join("&")
@@ -355,7 +356,7 @@ async function executeRequest(req, res) {
           }
           try {
             logger.debug("Fetching map from API Connector for downloadURL:", downloadURL);
-            map = await httpClient.get(config.getMapEndpoint || "http://localhost:5500/api/map", {
+            map = await httpClient.get(dmm.endpoint("getMapEndpoint"), {
               params: {
                 description: downloadURL
               },
@@ -375,7 +376,7 @@ async function executeRequest(req, res) {
           }
           if (map?.data)
             response = await httpClient.post(
-              config.mapEndpoint,
+              dmm.endpoint("mapEndpoint"),
               {
                 sourceDataType: format.toLowerCase() === "xml" ? "sdmx-xml" : format.toLowerCase(),
                 sourceDataURL: downloadURL,
@@ -407,7 +408,7 @@ async function executeRequest(req, res) {
             );
           else
             response = await httpClient.post(
-              config.parseEndpoint,
+              dmm.endpoint("parseEndpoint"),
               //config.mapEndpoint,
               {
                 sourceDataType: format.toLowerCase() === "xml" ? "sdmx-xml" : format.toLowerCase(),

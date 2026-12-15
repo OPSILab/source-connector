@@ -5,16 +5,13 @@ module.exports = {
     useSSL: true,
     accessKey: 'Q3AM3UQ867SPQQA43P2F',
     secretKey: 'zuf+tfteSlswRu7BJ86wekitnifILbZam1KYY3TG',
-    location: "us-east-1",
-    defaultFileInput: "../../input/inputFile.json",
-    defaultOutputFolderName: "private generic data",
     defaultInputFolderName: "data model mapper",
     defaultBucket: "default",
     subscribe: {
       all: true,
       buckets: []
     },
-    ownerInfoEndpoint: "https://platform.beopendep.it/api/owner"
+    ownerInfoEndpoint: "" // who uploaded each file (e.g. https://dashboard.example.org/api/owner); empty: none
   },
   postgreConfig: {
     user: '',
@@ -30,24 +27,23 @@ module.exports = {
     password: '',
     port: 5432, // Porta di default per PostgreSQL
   },
-  mapEndpoint: "http://localhost:5500/api/map/transform",
-  parseEndpoint: "http://localhost:5500/api/parse",
-  getMapEndpoint: "http://localhost:5500/api/map",
-  sessionEndpoint: "http://localhost:5500/api/output?",
-  reportEndpoint: "http://localhost:5500/api/reportSync", // state of a streamed mapping session (completed / running)
-  feedbackEndpoint: "http://localhost:5500/api/feedback", // tells the mapper a part has been stored
+  // The Data Model Mapper (utils/dmmEndpoints.js): its APIs are dmmBaseUrl + /api/map/transform (mapEndpoint),
+  // /api/parse (parseEndpoint), /api/map (getMapEndpoint), /api/output? (sessionEndpoint), /api/reportSync
+  // (reportEndpoint: state of a streamed mapping session) and /api/feedback (feedbackEndpoint: tells the mapper a part
+  // has been stored). One of those keys written here wins over dmmBaseUrl, e.g. behind a proxy with other paths:
+  // mapEndpoint: "https://proxy.example.org/dmm/transform",
+  dmmBaseUrl: "http://localhost:5500",
   dmmSessionLostTimeoutMs: 300000, // the mapper does not know the session (or does not answer) for this long -> give up
   dmmNoProgressTimeoutMs: 1800000, // the session is alive but nothing moves for this long -> give up
   mapID: "",
   orion: {
-    protocol: "http",
     subscribe: true,
     deleteAllDuplicateSubscriptions: true,
     attrWithUrl: "datasetUrl",
+    // NGSI-LD subscription: the attributes whose change is notified. Not set or empty: [attrWithUrl]
+    watchedAttributes: ["datasetUrl"],
     orionBaseUrl: "http://localhost:1026",
-    hostname: "localhost",
-    port: 1026,
-    ngsiBrokerUrl: "https://dx-lab.it/",
+    ngsiBrokerUrl: "", // with useNgsiBroker: where the entities are read instead of Orion
     notificationUrl: "http://localhost:3000/api/orion/subscribe",
     fiwareService: "",
     fiwareServicePath: "",
@@ -85,7 +81,6 @@ module.exports = {
       headers: {}
     }
   },
-  logLevel: "info",
   syncInterval: 86400000,
   doNotSyncAtStart: false,
   upsertRecords: true,
@@ -98,7 +93,6 @@ module.exports = {
   // sourceConnectorPort: 3000,
   // queryEnginePort: 3001,
   updateOwner: "later",
-  writeLogsOnFile: true,
   // HTTP requests (url, query params, headers, body, status, response data, duration) saved in the MongoDB collection
   // "statuslog", as they are (credentials included); body and response data cut at maxDataSize characters. The
   // errors are kept forever, the successes (successes: false: not saved) for successRetentionDays (0: forever)
@@ -133,13 +127,12 @@ module.exports = {
   },
   mongo: "mongodb://localhost:22000/Minio-Mongo", // mongo url
   authConfig: {
-    idmHost: "https://platform.beopendep.it/auth",
+    idmHost: "https://keycloak.example.org/auth",
     clientId: "",
     username: "",
     password: "",
-    userInfoEndpoint: "https://platform.beopendep.it/api/user",
+    userInfoEndpoint: "", // with the login: the pilot of the user, i.e. their MinIO bucket (e.g. https://dashboard.example.org/api/user); empty: defaultBucket
     disableAuth: false,
-    authProfile: "oidc",
     authRealm: "",
     introspect: false,
     publicKey: "",
