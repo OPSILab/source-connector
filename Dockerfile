@@ -3,7 +3,8 @@ WORKDIR /app
 COPY . . 
 #COPY ../utils ../utils
 RUN npm ci --omit=dev
-# The drivers of Snowflake and BigQuery are not in package.json (large, about 130 MB): only where those databases are
+# The drivers of Snowflake, BigQuery (large, about 130 MB), DuckDB (@duckdb/node-api), Exasol
+# (@exasol/exasol-driver-ts) and Ignite (apache-ignite-client) are not in package.json: only where those databases are
 # read, e.g. SQL_DRIVERS=snowflake-sdk in the .env next to docker-compose.yml, or
 #   docker compose build --build-arg SQL_DRIVERS="snowflake-sdk @google-cloud/bigquery"
 ARG SQL_DRIVERS=""

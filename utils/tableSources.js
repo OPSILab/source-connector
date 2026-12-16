@@ -1,0 +1,442 @@
+// The tables of the sqlConnector that are not SQL (utils/sqlClients.js: client googlesheets, deltalake, iceberg): their
+// rows read page by page, the whole table at every poll. The same file is in the Source-Connector (the copy of the
+// rows) and the Query-Engine (the Simple search reads them live).
+//
+//   googlesheets  a sheet of a Google spreadsheet (Google Sheets API v4): connection.database the id of the spreadsheet
+//                 (in its url: /spreadsheets/d/<id>/), table the sheet ("Sheet1") or a range ("Sheet1!A1:F"); the first
+//                 row holds the names of the columns, every other row is a document. Access: connection.apiKey (a sheet
+//                 that anyone with the link can see), or a service account the sheet is shared with:
+//                 connection.options.credentials ({ client_email, private_key }) or options.keyFilename (its JSON key).
+//                 connection.host: another address of the API (default https://sheets.googleapis.com).
+//   deltalake     a Delta Lake table on MinIO / S3: connection.host / port / ssl the server, user / password the access
+//                 key and the secret key, database the bucket, table the folder of the table (the one with _delta_log).
+//                 The Parquet files of the current version (its log: checkpoint and commits), with the values of the
+//                 partition columns. Not supported (an error, not wrong rows): deletion vectors, column mapping.
+//   iceberg       an Iceberg table on MinIO / S3, connected as deltalake; table the folder of the table (the one with
+//                 metadata/). The Parquet data files of the current snapshot (metadata file -> manifest list ->
+//                 manifests, Avro). Not supported: row-level deletes (delete files), data files other than Parquet.
+//
+// open(kind, connection, driver) -> { pages(entry, size): async generator of arrays of rows (plain objects), close() }
+
+const zlib = require("zlib")
+const crypto = require("crypto")
+const fs = require("fs")
+const { parquetRows } = require("./parquetFiles")
+const { plainValue } = require("./sourceOrigins")
+
+// ---- pages of rows
+
+async function* inPages(rowsOfParts, size) {
+    let page = []
+    for await (const rows of rowsOfParts) {
+        for (const row of rows) {
+            page.push(row)
+            if (page.length >= size) {
+                yield page
+                page = []
+            }
+        }
+    }
+    if (page.length)
+        yield page
+}
+
+// ---- Google Sheets
+
+const SHEETS_SCOPE = "https://www.googleapis.com/auth/spreadsheets.readonly"
+const base64url = data => Buffer.from(data).toString("base64").replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_")
+
+// A token of a service account (OAuth 2.0 JWT bearer)
+async function serviceAccountToken(credentials, tokenUrl) {
+    const httpClient = require("./httpClient")
+    const now = Math.floor(Date.now() / 1000)
+    const unsigned = base64url(JSON.stringify({ alg: "RS256", typ: "JWT" })) + "." +
+        base64url(JSON.stringify({ iss: credentials.client_email, scope: SHEETS_SCOPE, aud: tokenUrl, iat: now, exp: now + 3600 }))
+    const signature = crypto.createSign("RSA-SHA256").update(unsigned).sign(credentials.private_key)
+    const form = new URLSearchParams({ grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer", assertion: unsigned + "." + base64url(signature) })
+    const token = (await httpClient.post(tokenUrl, form)).data?.access_token
+    if (!token)
+        throw new Error("Google Sheets: no token for the service account")
+    return token
+}
+
+// The letters of a column (0 -> A, 26 -> AA): the name of a column without a header
+const columnLetters = index => (index >= 26 ? columnLetters(Math.floor(index / 26) - 1) : "") + String.fromCharCode(65 + index % 26)
+
+// The rows of the values of a sheet: the first row the names of the columns (empty: the letter, twice: name_2)
+function sheetRows(values) {
+    const [header = [], ...rows] = Array.isArray(values) ? values : []
+    const names = []
+    const width = Math.max(header.length, ...rows.map(row => row.length))
+    for (let i = 0; i < width; i++) {
+        let name = header[i] === undefined || header[i] === null || String(header[i]).trim() === "" ? columnLetters(i) : String(header[i]).trim()
+        for (let n = 2; names.includes(name); n++)
+            name = `${String(header[i] ?? columnLetters(i)).trim() || columnLetters(i)}_${n}`
+        names.push(name)
+    }
+    return rows
+        .filter(row => row.some(cell => cell !== "" && cell !== null && cell !== undefined))
+        .map(row => Object.fromEntries(names.map((name, i) => [name, row[i]]).filter(([, value]) => value !== "" && value !== undefined)))
+}
+
+function openSheets(connection) {
+    const httpClient = require("./httpClient")
+    const options = connection.options || {}
+    const base = String(connection.host || "https://sheets.googleapis.com").replace(/\/+$/, "")
+    let credentials = options.credentials
+    if (!credentials && options.keyFilename)
+        credentials = JSON.parse(fs.readFileSync(options.keyFilename, "utf8"))
+    let token
+    async function values(spreadsheet, range) {
+        const params = new URLSearchParams({ valueRenderOption: "UNFORMATTED_VALUE", dateTimeRenderOption: "FORMATTED_STRING", majorDimension: "ROWS" })
+        const headers = {}
+        if (credentials) {
+            token = token || await serviceAccountToken(credentials, options.tokenUrl || "https://oauth2.googleapis.com/token")
+            headers.Authorization = "Bearer " + token
+        }
+        else if (connection.apiKey)
+            params.set("key", connection.apiKey)
+        const url = `${base}/v4/spreadsheets/${encodeURIComponent(spreadsheet)}/values/${encodeURIComponent(range)}?${params}`
+        return (await httpClient.get(url, { headers })).data?.values || []
+    }
+    return {
+        async *pages(entry, size) {
+            yield* inPages([sheetRows(await values(connection.database, entry.table))], size)
+        },
+        close: async () => { }
+    }
+}
+
+// ---- MinIO / S3 (the minio package of the suite)
+
+function objectStore(connection, driver) {
+    const Minio = driver("minio")
+    const { host, port, ssl, user, password, database: bucket, options = {} } = connection
+    const client = new Minio.Client({
+        endPoint: String(host).replace(/^https?:\/\//i, "").replace(/\/+$/, ""),
+        ...(port ? { port: Number(port) } : {}), useSSL: !!ssl, accessKey: user, secretKey: password, ...options
+    })
+    return {
+        list: prefix => new Promise((resolve, reject) => {
+            const names = []
+            const stream = client.listObjectsV2(bucket, prefix, true)
+            stream.on("data", item => item.name && names.push(item.name))
+            stream.on("error", reject)
+            stream.on("end", () => resolve(names.sort()))
+        }),
+        async get(key) {
+            const stream = await client.getObject(bucket, key)
+            const chunks = []
+            for await (const chunk of stream)
+                chunks.push(chunk)
+            return Buffer.concat(chunks)
+        },
+        // a location of the table files: s3://bucket/key (s3a, s3n, gs...: the same) -> key; another server or a
+        // file:// location: what follows /<bucket>/; a relative path as it is
+        keyOf(location) {
+            const text = String(location)
+            const uri = /^[a-z0-9]+:\/\/([^/]*)\/(.*)$/i.exec(text)
+            if (uri && uri[1] === bucket)
+                return uri[2]
+            const inside = text.indexOf(`/${bucket}/`)
+            if (inside >= 0)
+                return text.slice(inside + bucket.length + 2)
+            return uri ? uri[2] : text
+        }
+    }
+}
+
+const folderOf = table => String(table || "").trim().replace(/^\/+|\/+$/g, "")
+
+// ---- Delta Lake
+
+// The actions of the log, the checkpoint first: the files of the current version -> [{ path, partitionValues }]
+async function deltaFiles(store, root) {
+    const log = `${root}/_delta_log/`
+    const names = await store.list(log)
+    if (!names.length)
+        throw new Error(`Delta Lake: no _delta_log in ${root}`)
+    const version = name => Number(name.slice(log.length).split(".")[0])
+    const commits = names.filter(name => /^\d{20}\.json$/.test(name.slice(log.length)))
+    const checkpoints = names.filter(name => /^\d{20}\.checkpoint(\.\d+\.\d+)?\.parquet$/.test(name.slice(log.length)))
+    // the last complete checkpoint (a multi-part one: all its parts)
+    let checkpointVersion = -1, parts = []
+    const byVersion = {}
+    for (const name of checkpoints)
+        (byVersion[version(name)] = byVersion[version(name)] || []).push(name)
+    for (const [v, files] of Object.entries(byVersion).sort((a, b) => b[0] - a[0])) {
+        const total = Number(/\.checkpoint\.\d+\.(\d+)\.parquet$/.exec(files[0])?.[1] || 1)
+        if (files.length >= total) {
+            checkpointVersion = Number(v)
+            parts = files
+            break
+        }
+    }
+    const active = new Map()
+    let metadata, protocol
+    const apply = action => {
+        if (action?.add?.path) {
+            if (action.add.deletionVector)
+                throw new Error("Delta Lake: deletion vectors are not supported (rows deleted in place)")
+            active.set(action.add.path, action.add)
+        }
+        else if (action?.remove?.path)
+            active.delete(action.remove.path)
+        if (action?.metaData)
+            metadata = action.metaData
+        if (action?.protocol)
+            protocol = action.protocol
+    }
+    for (const part of parts)
+        for (const row of await parquetRows(await store.get(part)))
+            apply(row)
+    for (const name of commits.filter(name => version(name) > checkpointVersion).sort())
+        for (const line of (await store.get(name)).toString("utf8").split("\n"))
+            if (line.trim())
+                apply(JSON.parse(line))
+    const configuration = metadata?.configuration || {}
+    if (configuration["delta.columnMapping.mode"] && configuration["delta.columnMapping.mode"] != "none")
+        throw new Error("Delta Lake: column mapping is not supported")
+    if ((protocol?.readerFeatures || []).includes("deletionVectors") && [...active.values()].some(add => add.deletionVector))
+        throw new Error("Delta Lake: deletion vectors are not supported (rows deleted in place)")
+    return [...active.values()].sort((a, b) => a.path < b.path ? -1 : 1).map(add => ({ path: add.path, partitionValues: add.partitionValues || {} }))
+}
+
+function openDelta(connection, driver) {
+    const store = objectStore(connection, driver)
+    return {
+        async *pages(entry, size) {
+            const root = folderOf(entry.table)
+            const files = await deltaFiles(store, root)
+            async function* rows() {
+                for (const file of files) {
+                    const path = decodeURIComponent(file.path)
+                    const key = /^[a-z0-9]+:\/\//i.test(path) ? store.keyOf(path) : `${root}/${path}`
+                    const partition = Object.fromEntries(Object.entries(file.partitionValues).map(([k, v]) => [k, v === undefined ? null : v]))
+                    yield (await parquetRows(await store.get(key))).map(row => ({ ...row, ...partition }))
+                }
+            }
+            yield* inPages(rows(), size)
+        },
+        close: async () => { }
+    }
+}
+
+// ---- Avro (the manifests of Iceberg): object container files, the types of their schema
+
+function avroReader(buffer) {
+    let pos = 0
+    const reader = {
+        get pos() { return pos },
+        long() {
+            let n = 0n, shift = 0n, byte
+            do {
+                byte = buffer[pos++]
+                n |= BigInt(byte & 0x7f) << shift
+                shift += 7n
+            } while (byte & 0x80)
+            const value = (n >> 1n) ^ -(n & 1n)
+            return Number.isSafeInteger(Number(value)) ? Number(value) : String(value)
+        },
+        bytes() {
+            const length = reader.long()
+            const value = buffer.subarray(pos, pos + length)
+            pos += length
+            return value
+        },
+        fixed(size) {
+            const value = buffer.subarray(pos, pos + size)
+            pos += size
+            return value
+        },
+        float() { const v = buffer.readFloatLE(pos); pos += 4; return v },
+        double() { const v = buffer.readDoubleLE(pos); pos += 8; return v },
+        boolean() { return buffer[pos++] === 1 },
+        done: () => pos >= buffer.length
+    }
+    return reader
+}
+
+// A value of the type `schema` (named types known in `names`)
+function avroValue(r, schema, names) {
+    if (typeof schema == "string") {
+        switch (schema) {
+            case "null": return null
+            case "boolean": return r.boolean()
+            case "int": case "long": return r.long()
+            case "float": return r.float()
+            case "double": return r.double()
+            case "bytes": return Buffer.from(r.bytes())
+            case "string": return r.bytes().toString("utf8")
+            default:
+                if (!names[schema])
+                    throw new Error(`Avro: unknown type ${schema}`)
+                return avroValue(r, names[schema], names)
+        }
+    }
+    if (Array.isArray(schema))
+        return avroValue(r, schema[r.long()], names)
+    const name = schema.name && (schema.namespace && !schema.name.includes(".") ? `${schema.namespace}.${schema.name}` : schema.name)
+    switch (schema.type) {
+        case "record": case "error": {
+            if (name) { names[name] = schema; names[schema.name] = schema }
+            const value = {}
+            for (const field of schema.fields)
+                value[field.name] = avroValue(r, field.type, names)
+            return value
+        }
+        case "enum":
+            if (name) { names[name] = schema; names[schema.name] = schema }
+            return schema.symbols[r.long()]
+        case "fixed":
+            if (name) { names[name] = schema; names[schema.name] = schema }
+            return Buffer.from(r.fixed(schema.size))
+        case "array": case "map": {
+            const out = schema.type == "array" ? [] : {}
+            for (let count = r.long(); count !== 0; count = r.long()) {
+                if (count < 0) { count = -count; r.long() } // the size of the block, not needed
+                for (let i = 0; i < count; i++) {
+                    if (schema.type == "array")
+                        out.push(avroValue(r, schema.items, names))
+                    else
+                        out[r.bytes().toString("utf8")] = avroValue(r, schema.values, names)
+                }
+            }
+            return out
+        }
+        default:
+            return avroValue(r, schema.type, names)
+    }
+}
+
+// The records of an Avro object container file
+async function avroRecords(buffer) {
+    const r = avroReader(buffer)
+    if (buffer.subarray(0, 4).toString("latin1") !== "Obj\x01")
+        throw new Error("Avro: not an object container file")
+    r.fixed(4)
+    const meta = avroValue(r, { type: "map", values: "bytes" }, {})
+    const schema = JSON.parse(meta["avro.schema"].toString("utf8"))
+    const codec = meta["avro.codec"] ? meta["avro.codec"].toString("utf8") : "null"
+    const sync = r.fixed(16)
+    const records = []
+    const names = {}
+    while (!r.done()) {
+        const count = r.long()
+        let block = Buffer.from(r.bytes())
+        if (codec == "deflate")
+            block = zlib.inflateRawSync(block)
+        else if (codec == "snappy") {
+            const { snappyUncompress } = await import("hysnappy")
+            const input = block.subarray(0, block.length - 4) // the CRC32 at the end
+            block = Buffer.from(snappyUncompress(input, uncompressedLength(input)))
+        }
+        else if (codec != "null")
+            throw new Error(`Avro: codec ${codec} not supported`)
+        const br = avroReader(block)
+        for (let i = 0; i < count; i++)
+            records.push(avroValue(br, schema, names))
+        if (!r.fixed(16).equals(sync))
+            throw new Error("Avro: wrong sync marker")
+    }
+    return records
+}
+// the length written at the beginning of a snappy block (an unsigned varint)
+function uncompressedLength(input) {
+    let n = 0, shift = 0, i = 0, byte
+    do {
+        byte = input[i++]
+        n += (byte & 0x7f) * 2 ** shift
+        shift += 7
+    } while (byte & 0x80)
+    return n
+}
+
+// ---- Iceberg
+
+// The metadata file of the current version: version-hint.text, else the one with the greatest number
+async function icebergMetadata(store, root) {
+    const folder = `${root}/metadata/`
+    const names = await store.list(folder)
+    let file
+    if (names.includes(folder + "version-hint.text")) {
+        const hint = (await store.get(folder + "version-hint.text")).toString("utf8").trim()
+        file = names.find(name => name == `${folder}v${hint}.metadata.json`) || names.find(name => name == `${folder}${hint}`)
+    }
+    if (!file) {
+        const number = name => Number(/^v?(\d+)[-.]/.exec(name.slice(folder.length))?.[1] ?? -1)
+        file = names.filter(name => name.endsWith(".metadata.json")).sort((a, b) => number(a) - number(b)).pop()
+    }
+    if (!file)
+        throw new Error(`Iceberg: no metadata in ${root}`)
+    return JSON.parse((await store.get(file)).toString("utf8"))
+}
+
+// The data files of the current snapshot -> [key]
+async function icebergFiles(store, root) {
+    const metadata = await icebergMetadata(store, root)
+    const id = metadata["current-snapshot-id"]
+    if (id === undefined || id === null || id === -1)
+        return [] // no snapshot yet: an empty table
+    const snapshot = (metadata.snapshots || []).find(s => String(s["snapshot-id"]) === String(id))
+    if (!snapshot)
+        throw new Error(`Iceberg: snapshot ${id} not in the metadata`)
+    const manifests = snapshot["manifest-list"]
+        ? (await avroRecords(await store.get(store.keyOf(snapshot["manifest-list"])))).map(m => ({ path: m.manifest_path, content: m.content || 0 }))
+        : (snapshot.manifests || []).map(path => ({ path, content: 0 }))
+    const files = []
+    for (const manifest of manifests) {
+        for (const entry of await avroRecords(await store.get(store.keyOf(manifest.path)))) {
+            if (entry.status === 2)
+                continue // deleted in this snapshot
+            const file = entry.data_file || {}
+            if ((file.content || 0) !== 0 || manifest.content !== 0)
+                throw new Error("Iceberg: row-level deletes (delete files) are not supported")
+            if (String(file.file_format || "PARQUET").toUpperCase() !== "PARQUET")
+                throw new Error(`Iceberg: data files ${file.file_format} are not supported (only Parquet)`)
+            files.push(store.keyOf(file.file_path))
+        }
+    }
+    return files.sort()
+}
+
+function openIceberg(connection, driver) {
+    const store = objectStore(connection, driver)
+    return {
+        async *pages(entry, size) {
+            const files = await icebergFiles(store, folderOf(entry.table))
+            async function* rows() {
+                for (const key of files)
+                    yield await parquetRows(await store.get(key))
+            }
+            yield* inPages(rows(), size)
+        },
+        close: async () => { }
+    }
+}
+
+// ---- the adapters
+
+function open(kind, connection, driver) {
+    switch (kind) {
+        case "googlesheets": return openSheets(connection || {})
+        case "deltalake": return openDelta(connection || {}, driver)
+        case "iceberg": return openIceberg(connection || {}, driver)
+    }
+    throw new Error(`not a table source: ${kind}`)
+}
+
+// The rows of a source (all of them, at most `max`) -> { rows, truncated }
+async function readRows(session, entry, max, size = 1000) {
+    const rows = []
+    for await (const page of session.pages(entry, size)) {
+        for (const row of page) {
+            if (rows.length >= max)
+                return { rows, truncated: true }
+            rows.push(plainValue(row))
+        }
+    }
+    return { rows, truncated: false }
+}
+
+module.exports = { open, readRows, sheetRows, columnLetters, deltaFiles, icebergFiles, avroRecords, objectStore }

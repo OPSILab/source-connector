@@ -11,14 +11,29 @@
 //   clickhouse             @clickhouse/client (HTTP)  {p1:<type>}   LIMIT n OFFSET k
 //   snowflake              snowflake-sdk              ?              LIMIT n OFFSET k
 //   bigquery               @google-cloud/bigquery     ?              LIMIT n OFFSET k
-// snowflake-sdk and @google-cloud/bigquery are not installed with the suite (they are large): npm install them where
-// those databases are read.
+//   druid                  - (its SQL API over HTTP)  ?              LIMIT n OFFSET k
+//   pinot                  - (the SQL API of the broker, multi-stage engine)  values written in the SQL   LIMIT n OFFSET k
+//   duckdb                 @duckdb/node-api           $1, $2         LIMIT n OFFSET k (a database file, read only)
+//   exasol                 @exasol/exasol-driver-ts   ?              LIMIT n OFFSET k
+//   ignite                 apache-ignite-client       ?              LIMIT n OFFSET k
+// snowflake-sdk, @google-cloud/bigquery, @duckdb/node-api, @exasol/exasol-driver-ts and apache-ignite-client are not
+// installed with the suite: npm install them where those databases are read (DRIVERS below).
+//
+// Not SQL (utils/tableSources.js): googlesheets (a sheet of a Google spreadsheet), deltalake and iceberg (the tables of
+// those formats on MinIO / S3). Their adapters have pages(entry, size) instead of query(): the rows of the table, page
+// by page (no query, no incremental column); the Simple search reads them and compares the values here.
 //
 // The connection of every kind is written the same way in the config:
 //   { host, port, database, user, password, ssl, options }
 // Snowflake: host the account (xy12345.eu-central-1, or its whole host name ...snowflakecomputing.com), options the
 // warehouse, schema, role, authenticator / privateKey... BigQuery: host the project, database the dataset (the default
 // one of the queries), options the credentials (keyFilename, or credentials: { client_email, private_key }), location.
+// Druid: host the router (or broker), port 8888 by default (ssl: https), no database; user / password: basic auth.
+// Pinot: host the broker, port 8099 by default, no database; options.multistage false: the single-stage engine (no
+// subquery: tables only). DuckDB: database the file (opened read only), no host. Exasol: host (or a connection string,
+// e.g. exa1..3:8563), port 8563, database the schema (optional), options of the driver (e.g. validateServerCertificate).
+// Ignite: host (port 10800), database the schema (default PUBLIC), options.cache the name of a cache the queries are
+// sent through (any existing one, e.g. SQL_PUBLIC_CITY for the table PUBLIC.CITY; default: the one of the table).
 // database: the database (Oracle: the service name); ssl: true / an object of TLS options (SQL Server: encrypt, by
 // default true; ClickHouse: https, port 8443 instead of 8123); options: anything else, given to the driver as it is
 // (pg / mysql2 options, tedious `options`, oracledb getConnection attributes, @clickhouse/client options).
@@ -39,8 +54,20 @@ const CLIENTS = {
     // the type of each param is written by query(), from its value
     clickhouse: { driver: "@clickhouse/client", open: openClickhouse, placeholder: i => `{p${i}:?}`, page: offsetLimit, defaultPort: 8123, quote: doubleQuoted, text: c => `toString(${c})`, backslashLike: true },
     snowflake: { driver: "snowflake-sdk", open: openSnowflake, placeholder: () => "?", page: offsetLimit, quote: doubleQuoted, text: c => `TO_VARCHAR(${c})` },
-    bigquery: { driver: "@google-cloud/bigquery", open: openBigquery, placeholder: () => "?", page: offsetLimit, quote: n => "`" + String(n).replace(/`/g, "\\`") + "`", text: c => `CAST(${c} AS STRING)`, backslashLike: true }
+    bigquery: { driver: "@google-cloud/bigquery", open: openBigquery, placeholder: () => "?", page: offsetLimit, quote: n => "`" + String(n).replace(/`/g, "\\`") + "`", text: c => `CAST(${c} AS STRING)`, backslashLike: true },
+    druid: { open: openDruid, placeholder: () => "?", page: offsetLimit, defaultPort: 8888, quote: doubleQuoted, text: c => `CAST(${c} AS VARCHAR)`, needs: ["host"] },
+    pinot: { open: openPinot, placeholder: () => "?", page: offsetLimit, defaultPort: 8099, quote: doubleQuoted, text: c => `CAST(${c} AS VARCHAR)`, needs: ["host"] },
+    duckdb: { driver: "@duckdb/node-api", open: openDuckdb, placeholder: i => "$" + i, page: offsetLimit, quote: doubleQuoted, text: c => `CAST(${c} AS VARCHAR)`, needs: ["database"] },
+    exasol: { driver: "@exasol/exasol-driver-ts", open: openExasol, placeholder: () => "?", page: offsetLimit, defaultPort: 8563, quote: doubleQuoted, text: c => `CAST(${c} AS VARCHAR(2000000))`, needs: ["host"] },
+    ignite: { driver: "apache-ignite-client", open: openIgnite, placeholder: () => "?", page: offsetLimit, defaultPort: 10800, quote: doubleQuoted, text: c => `CAST(${c} AS VARCHAR)`, needs: ["host"] },
+    // not SQL: utils/tableSources.js
+    googlesheets: { open: (connection, kind) => tableSources().open(kind, connection, driver), rows: true, needs: ["database"] },
+    deltalake: { driver: "minio", open: (connection, kind) => tableSources().open(kind, connection, driver), rows: true, needs: ["host", "database"] },
+    iceberg: { driver: "minio", open: (connection, kind) => tableSources().open(kind, connection, driver), rows: true, needs: ["host", "database"] }
 }
+// the packages of the clients not installed with the suite (setup/lib/drivers.js installs them from the wizard)
+const DRIVERS = { snowflake: "snowflake-sdk", bigquery: "@google-cloud/bigquery", duckdb: "@duckdb/node-api", exasol: "@exasol/exasol-driver-ts", ignite: "apache-ignite-client" }
+const tableSources = () => require("./tableSources")
 
 function offsetLimit(limit, offset) {
     return `LIMIT ${limit}` + (offset ? ` OFFSET ${offset}` : "")
@@ -327,6 +354,205 @@ async function openBigquery(connection) {
     }
 }
 
+// ---- Druid, Pinot: their SQL APIs over HTTP (no driver)
+
+const httpBase = (connection, kind) => {
+    const host = String(connection.host || "")
+    if (/^https?:\/\//i.test(host))
+        return host.replace(/\/+$/, "")
+    return `${connection.ssl ? "https" : "http"}://${host}:${connection.port || CLIENTS[kind].defaultPort}`
+}
+const basicAuth = ({ user, password }) => user ? { Authorization: "Basic " + Buffer.from(`${user}:${password || ""}`).toString("base64") } : {}
+
+// A value as a SQL literal (Pinot: its API takes no params): text quoted, dates as milliseconds
+function literal(value) {
+    if (value === null || value === undefined)
+        return "NULL"
+    if (value instanceof Date)
+        return String(value.getTime())
+    if (typeof value == "number" || typeof value == "bigint")
+        return String(value)
+    if (typeof value == "boolean")
+        return value ? "TRUE" : "FALSE"
+    return "'" + String(value).replace(/'/g, "''") + "'"
+}
+// the ? of a SELECT replaced by the literals of the params (not those inside quotes)
+function inlineParams(sql, params) {
+    let i = 0
+    return sql.replace(/'(?:[^']|'')*'|"(?:[^"]|"")*"|\?/g, token => token == "?" ? literal(params[i++]) : token)
+}
+
+function druidParam(value) {
+    if (value instanceof Date)
+        return { type: "TIMESTAMP", value: value.toISOString().replace("T", " ").replace("Z", "") }
+    if (typeof value == "number")
+        return { type: Number.isInteger(value) ? "BIGINT" : "DOUBLE", value }
+    if (typeof value == "boolean")
+        return { type: "BOOLEAN", value }
+    return { type: "VARCHAR", value: value === null || value === undefined ? null : String(value) }
+}
+
+async function openDruid(connection, kind) {
+    const httpClient = require("./httpClient")
+    const url = httpBase(connection, kind) + "/druid/v2/sql"
+    const headers = { ...basicAuth(connection), ...(connection.options?.headers || {}) }
+    const run = async (sql, params, header) => (await httpClient.post(url, {
+        query: sql, parameters: params.map(druidParam), resultFormat: "object", header,
+        context: { sqlTimeZone: "UTC", ...(connection.options?.context || {}) }
+    }, { headers })).data
+    return {
+        async query(sql, params = []) {
+            return (await run(sql, params, false)) || []
+        },
+        async columns(sql) {
+            // header: the first row holds the names of the columns, also when there is no row
+            const rows = await run(sql, [], true)
+            return Object.keys(rows?.[0] || {})
+        },
+        close: async () => { }
+    }
+}
+
+async function openPinot(connection, kind) {
+    const httpClient = require("./httpClient")
+    const url = httpBase(connection, kind) + "/query/sql"
+    const headers = { ...basicAuth(connection), ...(connection.options?.headers || {}) }
+    const multistage = connection.options?.multistage !== false
+    const run = async sql => {
+        const data = (await httpClient.post(url, { sql, ...(multistage ? { queryOptions: "useMultistageEngine=true" } : {}) }, { headers })).data
+        if (data?.exceptions?.length)
+            throw new Error(data.exceptions.map(e => e.message).join("; "))
+        const table = data?.resultTable || { dataSchema: { columnNames: [] }, rows: [] }
+        return { names: table.dataSchema?.columnNames || [], rows: table.rows || [] }
+    }
+    return {
+        async query(sql, params = []) {
+            const { names, rows } = await run(inlineParams(sql, params))
+            return rows.map(row => Object.fromEntries(names.map((name, i) => [name, row[i]])))
+        },
+        async columns(sql) {
+            return (await run(sql)).names
+        },
+        close: async () => { }
+    }
+}
+
+// ---- DuckDB (@duckdb/node-api): a database file, read only
+
+const plainBigint = value => typeof value == "bigint" ? (Number.isSafeInteger(Number(value)) ? Number(value) : String(value)) : value
+function duckdbValue(value) {
+    if (value === null || typeof value != "object")
+        return plainBigint(value)
+    if (value instanceof Date || Buffer.isBuffer(value) || value instanceof Uint8Array)
+        return value
+    if (Array.isArray(value))
+        return value.map(duckdbValue)
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, duckdbValue(v)]))
+}
+
+async function openDuckdb(connection) {
+    const { DuckDBInstance } = driver("@duckdb/node-api")
+    const instance = await DuckDBInstance.create(connection.database, { access_mode: "READ_ONLY", ...(connection.options || {}) })
+    const conn = await instance.connect()
+    const run = (sql, params) => params.length ? conn.runAndReadAll(sql, params) : conn.runAndReadAll(sql)
+    return {
+        async query(sql, params = []) {
+            return (await run(sql, params)).getRowObjectsJS().map(row => duckdbValue({ ...row }))
+        },
+        async columns(sql) {
+            return (await run(sql, [])).columnNames()
+        },
+        close: async () => { conn.closeSync?.(); instance.closeSync?.() }
+    }
+}
+
+// ---- Exasol (@exasol/exasol-driver-ts, over WebSocket: the ws package)
+
+// the rows of a result set of Exasol (its data by column)
+function exasolRows(resultSet) {
+    const names = (resultSet?.columns || []).map(column => column.name)
+    const data = resultSet?.data || []
+    const count = resultSet?.numRowsInMessage ?? resultSet?.numRows ?? (data[0] || []).length
+    return { names, rows: Array.from({ length: count }, (_, r) => Object.fromEntries(names.map((name, c) => [name, data[c]?.[r]]))) }
+}
+
+async function openExasol(connection, kind) {
+    const { ExasolDriver } = driver("@exasol/exasol-driver-ts")
+    const { WebSocket } = driver("ws")
+    const { host, port, database, user, password, options = {} } = connection
+    const exasol = new ExasolDriver(url => new WebSocket(url), { host, port: port || CLIENTS[kind].defaultPort, user, password, autocommit: true, ...options })
+    await exasol.connect()
+    if (database)
+        await exasol.execute(`OPEN SCHEMA ${doubleQuoted(database)}`)
+    const run = async (sql, params) => {
+        if (!params.length) {
+            const result = await exasol.query(sql)
+            return { names: result.getColumns().map(column => column.name), rows: result.getRows() }
+        }
+        const statement = await exasol.prepare(sql)
+        try {
+            const response = await statement.execute(...params.map(value => value instanceof Date ? value.toISOString().replace("T", " ").replace("Z", "") : value))
+            if (response?.status === "error")
+                throw new Error(response.exception?.text || "Exasol error")
+            return exasolRows(response?.responseData?.results?.[0]?.resultSet)
+        }
+        finally {
+            await statement.close().catch(() => { })
+        }
+    }
+    return {
+        async query(sql, params = []) {
+            return (await run(sql, params)).rows.map(row => ({ ...row }))
+        },
+        async columns(sql) {
+            return (await run(sql, [])).names
+        },
+        close: () => exasol.close()
+    }
+}
+
+// ---- Apache Ignite (apache-ignite-client, thin client)
+
+async function openIgnite(connection, kind) {
+    const IgniteClient = driver("apache-ignite-client")
+    const { IgniteClientConfiguration, SqlFieldsQuery } = IgniteClient
+    const { host, port, database, user, password, options = {} } = connection
+    const client = new IgniteClient()
+    const configuration = new IgniteClientConfiguration(...String(host).split(",").map(h => h.includes(":") ? h : `${h}:${port || CLIENTS[kind].defaultPort}`))
+    if (user)
+        configuration.setUserName(user).setPassword(password)
+    await client.connect(configuration)
+    const schema = database || "PUBLIC"
+    // the cache the queries go through: options.cache, else that of the table of the query (SQL_<SCHEMA>_<TABLE>)
+    const cacheOf = sql => {
+        if (options.cache)
+            return options.cache
+        const table = /\bFROM\s+("?[\w$]+"?(?:\."?[\w$]+"?)?)/i.exec(sql)?.[1]
+        if (!table)
+            throw new Error("Ignite: options.cache is needed (the name of a cache the queries are sent through)")
+        const parts = table.replace(/"/g, "").split(".")
+        return `SQL_${(parts.length > 1 ? parts[0] : schema).toUpperCase()}_${parts[parts.length - 1].toUpperCase()}`
+    }
+    const run = async (sql, params) => {
+        const query = new SqlFieldsQuery(sql).setSchema(schema).setIncludeFieldNames(true)
+        if (params.length)
+            query.setArgs(...params)
+        const cursor = await client.getCache(cacheOf(sql)).query(query)
+        const rows = await cursor.getAll()
+        const names = cursor.getFieldNames()
+        return { names, rows: rows.map(row => Object.fromEntries(names.map((name, i) => [name, plainBigint(row[i])]))) }
+    }
+    return {
+        async query(sql, params = []) {
+            return (await run(sql, params)).rows
+        },
+        async columns(sql) {
+            return (await run(sql, [])).names
+        },
+        close: async () => client.disconnect()
+    }
+}
+
 // The origin of the rows of a table (the `source` of its documents): utils/sourceOrigins.js
 const { sqlOrigin: originOf } = require("./sourceOrigins")
 
@@ -340,16 +566,29 @@ function checkTable(entry) {
     const errors = []
     if (!entry || typeof entry != "object")
         return ["not an object"]
+    let client
     try {
-        clientOf(entry.client)
+        client = clientOf(entry.client)
     }
     catch (error) {
         errors.push(error.message)
     }
-    if (!entry.connection || typeof entry.connection != "object" || !entry.connection.host)
+    const needs = client?.needs || ["host", "database"]
+    const connection = entry.connection && typeof entry.connection == "object" ? entry.connection : {}
+    if (needs.includes("host") && !connection.host)
         errors.push("connection.host is needed")
-    if (!entry.connection?.database)
-        errors.push("connection.database is needed")
+    if (needs.includes("database") && !connection.database)
+        errors.push(`connection.database is needed${entry.client == "googlesheets" ? " (the id of the spreadsheet)" : entry.client == "duckdb" ? " (the database file)" : client?.rows ? " (the bucket)" : ""}`)
+    if (client?.rows) {
+        // not SQL: the whole table, read again at every poll
+        if (!(typeof entry.table == "string" && entry.table.trim()))
+            errors.push(entry.client == "googlesheets" ? "table is needed (the name of the sheet, or a range: Sheet1!A1:F)" : "table is needed (the folder of the table in the bucket)")
+        if (entry.query)
+            errors.push(`${entry.client}: no query, only table`)
+        if (entry.incrementalColumn)
+            errors.push(`${entry.client}: no incrementalColumn, the whole table is read at every poll`)
+        return errors
+    }
     if (!!entry.table === !!entry.query)
         errors.push("one of table or query is needed")
     if (entry.table && !IDENTIFIER.test(entry.table))
@@ -405,4 +644,4 @@ async function open(kind, connection) {
     return client.open(connection || {}, String(kind).toLowerCase())
 }
 
-module.exports = { CLIENTS, clientOf, originOf, open, clickhouseType, clickhouseValue, bigqueryValue, setDriver: (name, module) => { if (module) drivers[name] = module; else delete drivers[name] }, checkTable, selectOf, columnsSelect, searchSelect, columnValue }
+module.exports = { CLIENTS, DRIVERS, clientOf, inlineParams, literal, originOf, open, clickhouseType, clickhouseValue, bigqueryValue, setDriver: (name, module) => { if (module) drivers[name] = module; else delete drivers[name] }, checkTable, selectOf, columnsSelect, searchSelect, columnValue }

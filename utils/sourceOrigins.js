@@ -17,12 +17,22 @@ const queryName = entry => "query/" + encodeURIComponent(typeof entry.name == "s
 // The hosts of a connection: connection.host, a host or a list
 const hostsOf = connection => (Array.isArray(connection?.host) ? connection.host : [connection?.host]).filter(host => typeof host == "string" && host)
 
+// The kinds without host (a file, a Google spreadsheet) and those without database (Druid, Pinot; Exasol and Ignite:
+// the schema, optional)
+const NO_HOST = ["duckdb", "googlesheets"]
+const NO_DATABASE = ["druid", "pinot", "exasol", "ignite"]
+
 function sqlOrigin(entry) {
     const connection = connectionOf(entry)
-    if (typeof entry?.client != "string" || typeof connection.host != "string" || !connection.host || !connection.database)
+    if (typeof entry?.client != "string")
+        return undefined
+    const kind = entry.client.toLowerCase()
+    const host = typeof connection.host == "string" ? connection.host.replace(/^https?:\/\//i, "").replace(/\/+$/, "") : ""
+    if (!NO_HOST.includes(kind) && !host || !NO_DATABASE.includes(kind) && !connection.database)
         return undefined
     const where = typeof entry.table == "string" && entry.table ? entry.table : queryName(entry)
-    return `${entry.client.toLowerCase()}://${connection.host}${connection.port ? ":" + connection.port : ""}/${connection.database}/${where}`
+    const server = NO_HOST.includes(kind) ? "" : `${host}${connection.port ? ":" + connection.port : ""}`
+    return `${kind}://${server}/${connection.database ? connection.database + "/" : ""}${where}`
 }
 
 function cassandraOrigin(entry) {

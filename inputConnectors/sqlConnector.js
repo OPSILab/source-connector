@@ -1,10 +1,13 @@
 // The sqlConnector: the rows of tables (or queries) of external databases, read every sqlConnectorConfig.pollInterval
 // ms into the "sql" collection (config.collections.sql), each row a document. Enabled by sourceConnectors.sqlConnector.
-// The databases (utils/sqlClients.js): PostgreSQL, Redshift, MySQL, MariaDB, SQL Server, Oracle.
+// The databases (utils/sqlClients.js): PostgreSQL, Redshift, MySQL, MariaDB, SQL Server, Oracle, ClickHouse, Snowflake,
+// BigQuery, Druid, Pinot, DuckDB, Exasol, Ignite; and tables that are not SQL (utils/tableSources.js): Google Sheets,
+// Delta Lake and Iceberg on MinIO / S3 (the whole table at every poll).
 //
 //   sqlConnectorConfig.tables: [{
 //     name: "Events",                          // for the log
 //     client: "postgres",                      // postgres | redshift | mysql | mariadb | mssql | oracle | clickhouse | snowflake | bigquery
+//                                              // | druid | pinot | duckdb | exasol | ignite | googlesheets | deltalake | iceberg
 //     connection: { host, port, database, user, password, ssl, options },
 //     table: "public.events",                  // or query: "SELECT ... FROM ... WHERE ..." (without ORDER BY)
 //     idColumn: "id",                          // optional: the sourceId of the documents
@@ -87,6 +90,12 @@ async function readAll(session, entry, origin) {
     const batch = batchOf(entry)
     const datePolled = new Date()
     async function* pages() {
+        if (sqlClients.clientOf(entry.client).rows) {
+            // not SQL (Google Sheets, Delta Lake, Iceberg: utils/tableSources.js): its pages of rows
+            for await (const rows of session.pages(entry, batch))
+                yield rows.map(row => toDocument(row, entry, origin, datePolled))
+            return
+        }
         for (let offset = 0; ; offset += batch) {
             const rows = await session.query(selectOf(entry, { orderBy: entry.idColumn, limit: batch, offset }))
             yield rows.map(row => toDocument(row, entry, origin, datePolled))
