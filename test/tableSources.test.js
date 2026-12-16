@@ -62,6 +62,33 @@ describe("Iceberg", () => {
     })
 })
 
+describe("Hive (no metastore)", () => {
+    test("the Parquet files of the key=value folders, with the partition values; _SUCCESS and .crc left out; the default partition null", async () => {
+        const rows = (await all("hive", { client: "hive", connection, table: "hive/sales" }, 100)).flat()
+        assert.deepEqual(rows.map(r => [r.id, r.value, r.year, r.city]).sort((a, b) => a[0] - b[0]),
+            [[1, 1.5, "2025", "Rome"], [2, 2.5, "2025", "Milan"], [3, 3.5, "2026", "Rome"], [4, 4.5, "2026", "Rome"], [5, 5.5, "2026", null]])
+    })
+    test("a folder without Parquet files: an error", async () => {
+        await assert.rejects(all("hive", { client: "hive", connection, table: "hudi/trips/.hoodie" }), /no (data|Parquet) files/)
+    })
+})
+
+describe("Hudi", () => {
+    test("copy-on-write, table version 6 (JSON timeline): the latest committed base file of each group; a failed write and a replaced group left out", async () => {
+        // the same rows as hudi-rs reads from this table: (1, a), (2, b2), (3, c), (4, d)
+        const rows = (await all("hudi", { client: "hudi", connection, table: "hudi/trips" }, 100)).flat()
+        assert.deepEqual(rows.map(r => [r.id, r.name, r.city]).sort((a, b) => a[0] - b[0]), [[1, "a", "rome"], [2, "b2", "rome"], [3, "c", "milan"], [4, "d", "milan"]])
+        assert.ok(rows.every(r => typeof r._hoodie_commit_time == "string"))
+    })
+    test("table version 9 written by hudi-rs (timeline in .hoodie/timeline, Avro metadata): append then upsert", async () => {
+        const rows = (await all("hudi", { client: "hudi", connection, table: "hudi/orders" }, 100)).flat()
+        assert.deepEqual(rows.map(r => [r.id, r.region, r.amount]).sort((a, b) => a[0] - b[0]), [[1, "north", 10], [2, "south", 25], [3, "north", 30], [4, "south", 40]])
+    })
+    test("not a Hudi table: a clear error", async () => {
+        await assert.rejects(all("hudi", { client: "hudi", connection, table: "hive/sales" }), /no \.hoodie\/hoodie\.properties/)
+    })
+})
+
 describe("Google Sheets", () => {
     let server, base, requests = []
     const { publicKey, privateKey } = crypto.generateKeyPairSync("rsa", { modulusLength: 2048, publicKeyEncoding: { type: "spki", format: "pem" }, privateKeyEncoding: { type: "pkcs8", format: "pem" } })

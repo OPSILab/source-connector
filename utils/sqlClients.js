@@ -19,8 +19,8 @@
 // snowflake-sdk, @google-cloud/bigquery, @duckdb/node-api, @exasol/exasol-driver-ts and apache-ignite-client are not
 // installed with the suite: npm install them where those databases are read (DRIVERS below).
 //
-// Not SQL (utils/tableSources.js): googlesheets (a sheet of a Google spreadsheet), deltalake and iceberg (the tables of
-// those formats on MinIO / S3). Their adapters have pages(entry, size) instead of query(): the rows of the table, page
+// Not SQL (utils/tableSources.js): googlesheets (a sheet of a Google spreadsheet), deltalake, iceberg, hudi (the tables
+// of those formats on MinIO / S3) and hive (the partitioned folders of Parquet files). Their adapters have pages(entry, size) instead of query(): the rows of the table, page
 // by page (no query, no incremental column); the Simple search reads them and compares the values here.
 //
 // The connection of every kind is written the same way in the config:
@@ -63,7 +63,9 @@ const CLIENTS = {
     // not SQL: utils/tableSources.js
     googlesheets: { open: (connection, kind) => tableSources().open(kind, connection, driver), rows: true, needs: ["database"] },
     deltalake: { driver: "minio", open: (connection, kind) => tableSources().open(kind, connection, driver), rows: true, needs: ["host", "database"] },
-    iceberg: { driver: "minio", open: (connection, kind) => tableSources().open(kind, connection, driver), rows: true, needs: ["host", "database"] }
+    iceberg: { driver: "minio", open: (connection, kind) => tableSources().open(kind, connection, driver), rows: true, needs: ["host", "database"] },
+    hive: { driver: "minio", open: (connection, kind) => tableSources().open(kind, connection, driver), rows: true, needs: ["host", "database"] },
+    hudi: { driver: "minio", open: (connection, kind) => tableSources().open(kind, connection, driver), rows: true, needs: ["host", "database"] }
 }
 // the packages of the clients not installed with the suite (setup/lib/drivers.js installs them from the wizard)
 const DRIVERS = { snowflake: "snowflake-sdk", bigquery: "@google-cloud/bigquery", duckdb: "@duckdb/node-api", exasol: "@exasol/exasol-driver-ts", ignite: "apache-ignite-client" }

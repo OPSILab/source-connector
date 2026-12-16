@@ -1,5 +1,5 @@
-// The tables of the sqlConnector that are not SQL (utils/sqlClients.js: client googlesheets, deltalake, iceberg): their
-// rows read page by page, the whole table at every poll. The same file is in the Source-Connector (the copy of the
+// The tables of the sqlConnector that are not SQL (utils/sqlClients.js: client googlesheets, deltalake, iceberg, hudi,
+// hive): their rows read page by page, the whole table at every poll. The same file is in the Source-Connector (the copy of the
 // rows) and the Query-Engine (the Simple search reads them live).
 //
 //   googlesheets  a sheet of a Google spreadsheet (Google Sheets API v4): connection.database the id of the spreadsheet
@@ -15,6 +15,13 @@
 //   iceberg       an Iceberg table on MinIO / S3, connected as deltalake; table the folder of the table (the one with
 //                 metadata/). The Parquet data files of the current snapshot (metadata file -> manifest list ->
 //                 manifests, Avro). Not supported: row-level deletes (delete files), data files other than Parquet.
+//   hive          the Parquet files of a folder partitioned Hive style (year=2026/city=Rome/...), connected as
+//                 deltalake, without a metastore: the values of the partition columns (text) from the folders;
+//                 hidden files and folders (_SUCCESS, .crc...) left out. Not supported: ORC, text and other formats.
+//   hudi          a Hudi table (copy-on-write; merge-on-read only when compacted, without log files), connected as
+//                 deltalake; table the folder with .hoodie. The base file of the latest completed commit of each file
+//                 group, the groups replaced (clustering, insert overwrite) left out; timeline of every table version
+//                 (.hoodie/ and .hoodie/timeline/, metadata as JSON or Avro). The _hoodie_* columns are kept.
 //
 // open(kind, connection, driver) -> { pages(entry, size): async generator of arrays of rows (plain objects), close() }
 
@@ -415,6 +422,147 @@ function openIceberg(connection, driver) {
     }
 }
 
+// ---- Hive: the Parquet files of the folders of a table, partitioned as key=value (no metastore)
+
+const HIVE_DEFAULT_PARTITION = "__HIVE_DEFAULT_PARTITION__"
+// The data files of a folder -> [{ key, partition: { column: value } }]; hidden files and folders (_SUCCESS,
+// _temporary, .crc...) left out; the partition values (text) from the key=value folders on the way
+async function hiveFiles(store, root) {
+    const names = await store.list(root + "/")
+    const files = []
+    for (const name of names) {
+        const parts = name.slice(root.length + 1).split("/")
+        if (parts.some(part => part.startsWith("_") || part.startsWith(".")))
+            continue
+        const partition = {}
+        for (const folder of parts.slice(0, -1)) {
+            const at = folder.indexOf("=")
+            if (at > 0) {
+                const value = decodeURIComponent(folder.slice(at + 1))
+                partition[decodeURIComponent(folder.slice(0, at))] = value === HIVE_DEFAULT_PARTITION ? null : value
+            }
+        }
+        files.push({ key: name, partition })
+    }
+    return files
+}
+
+function openHive(connection, driver) {
+    const store = objectStore(connection, driver)
+    return {
+        async *pages(entry, size) {
+            const root = folderOf(entry.table)
+            const files = await hiveFiles(store, root)
+            if (!files.length)
+                throw new Error(`Hive: no data files in ${root}`)
+            let parquet = 0
+            async function* rows() {
+                for (const file of files) {
+                    const buffer = await store.get(file.key)
+                    // only Parquet (its files begin with PAR1, with or without .parquet)
+                    if (buffer.subarray(0, 4).toString("latin1") !== "PAR1")
+                        continue
+                    parquet++
+                    yield (await parquetRows(buffer)).map(row => ({ ...row, ...file.partition }))
+                }
+                if (!parquet)
+                    throw new Error(`Hive: no Parquet files in ${root} (ORC, text and the other formats are not supported)`)
+            }
+            yield* inPages(rows(), size)
+        },
+        close: async () => { }
+    }
+}
+
+// ---- Hudi: copy-on-write tables (the base files of the latest completed commit of each file group)
+
+// hoodie.properties -> { key: value }
+const properties = text => Object.fromEntries(String(text).split(/\r?\n/).filter(line => line && !line.startsWith("#") && line.includes("="))
+    .map(line => [line.slice(0, line.indexOf("=")).trim(), line.slice(line.indexOf("=") + 1).trim().replace(/\\(.)/g, "$1")]))
+
+// The metadata of an instant: JSON (tables up to version 6), Avro (version 8 and later)
+async function instantMetadata(buffer) {
+    if (buffer.subarray(0, 4).toString("latin1") === "Obj\x01")
+        return (await avroRecords(buffer))[0] || {}
+    const text = buffer.toString("utf8").trim()
+    return text ? JSON.parse(text) : {}
+}
+
+// The base files to read -> [key]
+async function hudiFiles(store, root) {
+    const hoodie = `${root}/.hoodie/`
+    const names = await store.list(hoodie)
+    if (!names.includes(hoodie + "hoodie.properties"))
+        throw new Error(`Hudi: no .hoodie/hoodie.properties in ${root}`)
+    const props = properties((await store.get(hoodie + "hoodie.properties")).toString("utf8"))
+    // the active timeline: .hoodie/ (tables up to version 6) or .hoodie/timeline/ (version 8 and later)
+    const timeline = names.map(name => name.slice(hoodie.length)).filter(name => /^(timeline\/)?[^/]+$/.test(name))
+    const completed = new Map()
+    let earliest
+    for (const name of timeline) {
+        const file = name.replace(/^timeline\//, "")
+        const time = /^(\d{14,17})[._]/.exec(file)?.[1]
+        if (!time)
+            continue
+        if (earliest === undefined || time < earliest)
+            earliest = time
+        const done = /^(\d{14,17})(?:_\d{14,17})?\.(commit|replacecommit|deltacommit)$/.exec(file)
+        if (done)
+            completed.set(done[1], { action: done[2], key: hoodie + name })
+    }
+    // the instants older than the active timeline are archived: completed
+    const committed = time => completed.has(time) || (earliest !== undefined && time < earliest)
+    // the file groups replaced (clustering, insert overwrite)
+    const replaced = new Set()
+    for (const { action, key } of completed.values())
+        if (action == "replacecommit")
+            for (const [partition, ids] of Object.entries((await instantMetadata(await store.get(key))).partitionToReplaceFileIds || {}))
+                for (const id of ids || [])
+                    replaced.add(`${partition}/${id}`)
+    const latest = new Map()
+    let logs = 0
+    for (const name of await store.list(root + "/")) {
+        const path = name.slice(root.length + 1)
+        if (path.startsWith(".hoodie/"))
+            continue
+        const fileName = path.split("/").pop()
+        if (/^\..+\.log\.\d+/.test(fileName)) {
+            logs++
+            continue
+        }
+        const base = /^(.+)_(\d+-\d+-\d+)_(\d{14,17})\.([a-z]+)$/.exec(fileName)
+        if (!base)
+            continue
+        const [, fileId, , time, format] = base
+        const partition = path.includes("/") ? path.slice(0, path.lastIndexOf("/")) : ""
+        if (!committed(time) || replaced.has(`${partition}/${fileId}`))
+            continue
+        if (format !== "parquet")
+            throw new Error(`Hudi: base files ${format} are not supported (only Parquet)`)
+        const group = `${partition}/${fileId}`
+        if (!latest.has(group) || latest.get(group).time < time)
+            latest.set(group, { time, key: name })
+    }
+    if (String(props["hoodie.table.type"]).toUpperCase() == "MERGE_ON_READ" && logs)
+        throw new Error("Hudi: merge-on-read tables with log files are not supported (only copy-on-write, or merge-on-read compacted)")
+    return [...latest.values()].map(file => file.key).sort()
+}
+
+function openHudi(connection, driver) {
+    const store = objectStore(connection, driver)
+    return {
+        async *pages(entry, size) {
+            const files = await hudiFiles(store, folderOf(entry.table))
+            async function* rows() {
+                for (const key of files)
+                    yield await parquetRows(await store.get(key))
+            }
+            yield* inPages(rows(), size)
+        },
+        close: async () => { }
+    }
+}
+
 // ---- the adapters
 
 function open(kind, connection, driver) {
@@ -422,6 +570,8 @@ function open(kind, connection, driver) {
         case "googlesheets": return openSheets(connection || {})
         case "deltalake": return openDelta(connection || {}, driver)
         case "iceberg": return openIceberg(connection || {}, driver)
+        case "hive": return openHive(connection || {}, driver)
+        case "hudi": return openHudi(connection || {}, driver)
     }
     throw new Error(`not a table source: ${kind}`)
 }
@@ -439,4 +589,4 @@ async function readRows(session, entry, max, size = 1000) {
     return { rows, truncated: false }
 }
 
-module.exports = { open, readRows, sheetRows, columnLetters, deltaFiles, icebergFiles, avroRecords, objectStore }
+module.exports = { open, readRows, sheetRows, columnLetters, deltaFiles, icebergFiles, hiveFiles, hudiFiles, avroRecords, objectStore }
