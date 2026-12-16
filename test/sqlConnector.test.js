@@ -243,7 +243,7 @@ describe("ClickHouse", needs("clickhouse"), () => {
     })
 })
 
-describe("Prometheus incremental (a fake API: a point every step of the time asked)", () => {
+describe("Prometheus incremental (a fake API: a point every step of the time asked)", needs("prometheus"), () => {
     test("the first poll the last range; then only the points after the last one asked, added; a poll with nothing new", async () => {
         const http = require("http")
         const asked = []

@@ -9,6 +9,7 @@ const http = require("http")
 const crypto = require("crypto")
 const { Readable } = require("stream")
 const sqlClients = require("../utils/sqlClients")
+const { needs } = require("./helpers/plugins")
 const tableSources = require("../utils/tableSources")
 
 const ROOT = path.join(__dirname, "fixtures/lakehouse")
@@ -35,7 +36,7 @@ async function all(client, entry, size = 2) {
     return pages
 }
 
-describe("Delta Lake", () => {
+describe("Delta Lake", needs("deltalake"), () => {
     test("the files of the current version (checkpoint, then the commits after it), with the partition values, page by page", async () => {
         const pages = await all("deltalake", { client: "deltalake", connection, table: "/delta/events/" })
         assert.deepEqual(pages.map(p => p.length), [2, 2])
@@ -48,7 +49,7 @@ describe("Delta Lake", () => {
     })
 })
 
-describe("Iceberg", () => {
+describe("Iceberg", needs("iceberg"), () => {
     test("the data files of the current snapshot (after an overwrite and an append)", async () => {
         const rows = (await all("iceberg", { client: "iceberg", connection, table: "warehouse/db/sensors" }, 10)).flat()
         assert.deepEqual(rows.map(r => [r.id, r.name, r.reading]).sort((a, b) => a[0] - b[0]), [[10, "x", 1.0], [11, "y", 1.1], [12, "z", 1.2]])
@@ -62,7 +63,7 @@ describe("Iceberg", () => {
     })
 })
 
-describe("Hive (no metastore)", () => {
+describe("Hive (no metastore)", needs("hive"), () => {
     test("the Parquet files of the key=value folders, with the partition values; _SUCCESS and .crc left out; the default partition null", async () => {
         const rows = (await all("hive", { client: "hive", connection, table: "hive/sales" }, 100)).flat()
         assert.deepEqual(rows.map(r => [r.id, r.value, r.year, r.city]).sort((a, b) => a[0] - b[0]),
@@ -73,7 +74,7 @@ describe("Hive (no metastore)", () => {
     })
 })
 
-describe("Hudi", () => {
+describe("Hudi", needs("hudi"), () => {
     test("copy-on-write, table version 6 (JSON timeline): the latest committed base file of each group; a failed write and a replaced group left out", async () => {
         // the same rows as hudi-rs reads from this table: (1, a), (2, b2), (3, c), (4, d)
         const rows = (await all("hudi", { client: "hudi", connection, table: "hudi/trips" }, 100)).flat()
@@ -89,7 +90,7 @@ describe("Hudi", () => {
     })
 })
 
-describe("Google Sheets", () => {
+describe("Google Sheets", needs("googlesheets"), () => {
     let server, base, requests = []
     const { publicKey, privateKey } = crypto.generateKeyPairSync("rsa", { modulusLength: 2048, publicKeyEncoding: { type: "spki", format: "pem" }, privateKeyEncoding: { type: "pkcs8", format: "pem" } })
     test("start a fake Sheets API", async () => {
@@ -129,7 +130,7 @@ describe("Google Sheets", () => {
     })
 })
 
-test("checkTable: the not SQL tables need a table, no query, no incremental column", () => {
+test("checkTable: the not SQL tables need a table, no query, no incremental column", needs("googlesheets", "deltalake", "iceberg"), () => {
     assert.equal(sqlClients.originOf({ client: "googlesheets", connection: { database: "1AbC" }, table: "Sheet1" }), "googlesheets:///1AbC/Sheet1")
     assert.deepEqual(sqlClients.checkTable({ client: "googlesheets", connection: { database: "x" }, table: "Sheet1" }), [])
     assert.deepEqual(sqlClients.checkTable({ client: "deltalake", connection: { host: "m", database: "b" }, table: "t", incrementalColumn: "x" }), ["deltalake: no incrementalColumn, the whole table is read at every poll"])

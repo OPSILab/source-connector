@@ -25,7 +25,7 @@
 // apache-ignite-client, vertica-nodejs, hdb, ibm_db) are not installed with the suite: npm install them where those
 // databases are read (DRIVERS below).
 //
-// Not SQL (utils/tableSources.js): googlesheets (a sheet of a Google spreadsheet), deltalake, iceberg, hudi (the tables
+// Not SQL, plugins with tableClients (what they share: utils/tableSources.js): googlesheets (a sheet of a Google spreadsheet), deltalake, iceberg, hudi (the tables
 // of those formats on MinIO / S3) and hive (the partitioned folders of Parquet files); prometheus and loki (the series
 // or the log lines of a PromQL / LogQL query over the last range of time: query, range, step, limit; no table).
 // Their adapters have pages(entry, size) instead of query(): the rows of the table, page by page (no SQL, no
@@ -60,22 +60,14 @@
 // text, for the LIKE of the Simple search. backslashLike: LIKE without ESCAPE, the wildcards escaped with \ (ClickHouse).
 
 const common = require("./sqlCommon")
-const { driver } = common
 const plugins = require("./plugins")
 const tableSources = () => require("./tableSources")
 
-// The databases: those of the plugins (plugins/<id>/index.js, sqlClients: one folder per database or family), then
-// the tables that are not SQL (utils/tableSources.js)
+// The databases: those of the plugins (plugins/<id>/index.js): SQL (sqlClients), then the tables that are not SQL
+// (tableClients, read through pages(): rows)
 const CLIENTS = {
     ...plugins.sqlClients(),
-    googlesheets: { open: (connection, kind) => tableSources().open(kind, connection, driver), rows: true, needs: ["database"] },
-    deltalake: { driver: "minio", open: (connection, kind) => tableSources().open(kind, connection, driver), rows: true, needs: ["host", "database"] },
-    iceberg: { driver: "minio", open: (connection, kind) => tableSources().open(kind, connection, driver), rows: true, needs: ["host", "database"] },
-    hive: { driver: "minio", open: (connection, kind) => tableSources().open(kind, connection, driver), rows: true, needs: ["host", "database"] },
-    hudi: { driver: "minio", open: (connection, kind) => tableSources().open(kind, connection, driver), rows: true, needs: ["host", "database"] },
-    // a query over the last range of time (series: query and name, no table)
-    prometheus: { open: (connection, kind) => tableSources().open(kind, connection, driver), rows: true, series: true, defaultPort: 9090, needs: ["host"] },
-    loki: { open: (connection, kind) => tableSources().open(kind, connection, driver), rows: true, series: true, defaultPort: 3100, needs: ["host"] }
+    ...Object.fromEntries(Object.entries(plugins.tableClients()).map(([name, client]) => [name, { ...client, rows: true }]))
 }
 // the packages of the clients not installed with the suite (setup/lib/drivers.js installs them from the wizard)
 const DRIVERS = Object.fromEntries(Object.entries(CLIENTS).filter(([, client]) => client.optionalDriver && client.driver).map(([name, client]) => [name, client.driver]))
@@ -113,10 +105,10 @@ function checkTable(entry) {
     if (needs.includes("host") && !connection.host)
         errors.push("connection.host is needed")
     if (needs.includes("database") && !connection.database)
-        errors.push(`connection.database is needed${entry.client == "googlesheets" ? " (the id of the spreadsheet)" : client?.databaseHint ? ` (${client.databaseHint})` : client?.rows ? " (the bucket)" : ""}`)
+        errors.push(`connection.database is needed${client?.databaseHint ? ` (${client.databaseHint})` : ""}`)
     if (client?.series) {
         // Prometheus, Loki: a query over the last range of time, read again at every poll
-        const language = entry.client == "loki" ? "LogQL" : "PromQL"
+        const language = client.language || "its query language"
         if (!(typeof entry.query == "string" && entry.query.trim()))
             errors.push(`query is needed (${language})`)
         if (!(typeof entry.name == "string" && entry.name))
@@ -139,7 +131,7 @@ function checkTable(entry) {
     if (client?.rows) {
         // not SQL: the whole table, read again at every poll
         if (!(typeof entry.table == "string" && entry.table.trim()))
-            errors.push(entry.client == "googlesheets" ? "table is needed (the name of the sheet, or a range: Sheet1!A1:F)" : "table is needed (the folder of the table in the bucket)")
+            errors.push(`table is needed${client.tableHint ? ` (${client.tableHint})` : ""}`)
         if (entry.query)
             errors.push(`${entry.client}: no query, only table`)
         if (entry.incrementalColumn)

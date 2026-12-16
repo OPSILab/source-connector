@@ -12,6 +12,11 @@
 //       <client>: { open, placeholder, page, quote, text,                     // needed
 //                   defaultPort, needs, driver, optionalDriver, orderRequired, backslashLike, databaseHint }
 //     },
+//     tableClients: {                    // tables of the SQL connector that are not SQL (read through pages())
+//       <client>: { open,                                                      // needed: -> { pages(entry, size, options), close }
+//                   needs, driver, databaseHint, tableHint,                    // a table: entry.table
+//                   series, language, defaultPort }                            // series: entry.query over a range of time
+//     },
 //     helpers: { ... }                   // optional: functions of its own, for its tests
 //   }
 //   plugins/<id>/test/*.test.js      its tests (the Source-Connector runs them with npm test)
@@ -26,6 +31,7 @@ const path = require("path")
 const API_VERSIONS = [1]
 const FOLDER = path.join(__dirname, "..", "plugins")
 const SQL_NEEDED = ["open", "placeholder", "page", "quote", "text"]
+const TABLE_NEEDED = ["open"]
 
 function warn(message) {
     try {
@@ -65,6 +71,18 @@ function problemsOf(plugin, id) {
                     if (typeof definition?.[key] != "function")
                         problems.push(`sqlClients.${client}.${key} is not a function`)
     }
+    if (plugin.tableClients !== undefined) {
+        if (!plugin.tableClients || typeof plugin.tableClients != "object")
+            problems.push("tableClients is not an object")
+        else
+            for (const [client, definition] of Object.entries(plugin.tableClients))
+                for (const key of TABLE_NEEDED)
+                    if (typeof definition?.[key] != "function")
+                        problems.push(`tableClients.${client}.${key} is not a function`)
+        const both = Object.keys(plugin.tableClients || {}).filter(client => client in (plugin.sqlClients || {}))
+        if (both.length)
+            problems.push(`${both.join(", ")} both in sqlClients and tableClients`)
+    }
     return problems
 }
 
@@ -87,14 +105,15 @@ function load(folder = FOLDER) {
             continue
         }
         const problems = problemsOf(plugin, id)
-        const taken = Object.keys(plugin?.sqlClients || {}).filter(client => clients.has(client))
+        const given = [...Object.keys(plugin?.sqlClients || {}), ...Object.keys(plugin?.tableClients || {})]
+        const taken = given.filter(client => clients.has(client))
         if (taken.length)
             problems.push(`its databases ${taken.join(", ")} are given by ${taken.map(client => clients.get(client)).join(", ")}`)
         if (problems.length) {
             warn(`plugin ${id} not loaded: ${problems.join("; ")}`)
             continue
         }
-        for (const client of Object.keys(plugin.sqlClients || {}))
+        for (const client of given)
             clients.set(client, id)
         plugins.push(plugin)
     }
@@ -112,7 +131,13 @@ function sqlClients() {
     return Object.assign({}, ...plugins().map(plugin => plugin.sqlClients || {}))
 }
 
-// The plugins as anyone may see them (no code): GET /api/config, the wizard
-const publicList = () => plugins().map(({ id, name, description, apiVersion, sqlClients: clients }) => ({ id, name, description, apiVersion, sqlClients: Object.keys(clients || {}) }))
+// The tables that are not SQL given by the plugins: { <client>: definition }
+function tableClients() {
+    return Object.assign({}, ...plugins().map(plugin => plugin.tableClients || {}))
+}
 
-module.exports = { API_VERSIONS, plugins, sqlClients, publicList, load, problemsOf, reload: () => { loaded = undefined } }
+// The plugins as anyone may see them (no code): GET /api/config, the wizard
+const publicList = () => plugins().map(({ id, name, description, apiVersion, sqlClients: sql, tableClients: tables }) =>
+    ({ id, name, description, apiVersion, sqlClients: Object.keys(sql || {}), tableClients: Object.keys(tables || {}) }))
+
+module.exports = { API_VERSIONS, plugins, sqlClients, tableClients, publicList, load, problemsOf, reload: () => { loaded = undefined } }

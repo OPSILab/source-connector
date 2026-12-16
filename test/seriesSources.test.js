@@ -52,7 +52,7 @@ describe("durations", () => {
     })
 })
 
-describe("Prometheus", () => {
+describe("Prometheus", needs("prometheus"), () => {
     const api = fakeServer((req, url, body) => {
         const query = new URLSearchParams(body).get("query")
         if (url.pathname != "/prom/api/v1/query_range")
@@ -108,7 +108,7 @@ describe("Prometheus", () => {
     })
 })
 
-describe("Loki", () => {
+describe("Loki", needs("loki"), () => {
     // 5 lines of two streams, two of them in the same nanosecond; a metric query answers a matrix
     const T = BigInt(Date.now() - 3600 * 1000) * 1000000n // an hour ago
     const lines = [
@@ -161,7 +161,7 @@ describe("Loki", () => {
     })
 })
 
-describe("incremental", () => {
+describe("incremental", needs("prometheus", "loki"), () => {
     // Prometheus: a point at every step asked; Loki: log lines or a matrix, as asked (rate(...)), none for "{empty}"
     const api = fakeServer((req, url, body) => {
         if (url.pathname == "/api/v1/query_range") {
@@ -246,7 +246,7 @@ describe("incremental", () => {
         assert.equal(Number(BigInt(api.requests.at(-1).params.start) / 1000000n) / 1000, position - 60)
     })
 
-    test("checkTable: incremental a boolean, startValue a date with incremental, lag a duration", () => {
+    test("checkTable: incremental a boolean, startValue a date with incremental, lag a duration", needs("prometheus"), () => {
         const base = { client: "prometheus", name: "up", connection: { host: "prom" }, query: "up" }
         assert.deepEqual(sqlClients.checkTable({ ...base, incremental: true, startValue: "2026-01-01", lag: "2m" }), [])
         assert.deepEqual(sqlClients.checkTable({ ...base, incremental: "yes", startValue: "2026-01-01", lag: "x" }), [
@@ -257,7 +257,7 @@ describe("incremental", () => {
 })
 
 describe("configuration", () => {
-    test("checkTable: Prometheus / Loki need a query and a name, no table, no incremental column; range and step durations, limit a positive integer", () => {
+    test("checkTable: Prometheus / Loki need a query and a name, no table, no incremental column; range and step durations, limit a positive integer", needs("prometheus", "loki"), () => {
         const ok = { client: "prometheus", name: "up", connection: { host: "prom" }, query: "up", range: "1h", step: "30s" }
         assert.deepEqual(sqlClients.checkTable(ok), [])
         assert.deepEqual(sqlClients.checkTable({ client: "loki", name: "logs", connection: { host: "loki" }, query: '{app="api"}', limit: 500 }), [])
@@ -270,7 +270,7 @@ describe("configuration", () => {
         ])
     })
 
-    test("the sources: <client>://host:port/query/<name>, no database", () => {
+    test("the sources: <client>://host:port/query/<name>, no database", needs("prometheus", "loki", "mysql"), () => {
         assert.equal(sqlOrigin({ client: "prometheus", name: "up", connection: { host: "prom.example", port: 9090 }, query: "up" }), "prometheus://prom.example:9090/query/up")
         assert.equal(sqlOrigin({ client: "loki", name: "api logs", connection: { host: "https://logs.example/loki" }, query: "{}" }), "loki://logs.example/loki/query/api%20logs")
         assert.equal(sqlOrigin({ client: "singlestore", table: "events", connection: { host: "s2.example", database: "db" } }), "singlestore://s2.example/db/events")
