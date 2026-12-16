@@ -2,6 +2,7 @@
 const { load } = require("./helpers/env")
 const { test, describe } = require("node:test")
 const assert = require("node:assert/strict")
+const { needs } = require("./helpers/plugins")
 const { publicConfig, safeUrl } = load("utils/publicConfig.js")
 
 const DAY = 24 * 3600 * 1000
@@ -39,7 +40,7 @@ const cfg = {
 }
 
 describe("publicConfig", () => {
-    test("the connectors, the poll interval and the APIs, nothing else", () => {
+    test("the connectors, the poll interval and the APIs, nothing else", needs("cassandra", "redis", "mongodb", "elasticsearch", "kafka"), () => {
         assert.deepEqual(publicConfig(cfg), {
             sources: { minio: false, orion: true, api: true, sql: false, cassandra: false, redis: false, mongodb: false, elasticsearch: false, kafka: false },
             pollInterval: DAY,
@@ -67,7 +68,7 @@ describe("publicConfig", () => {
         assert.ok(!JSON.stringify(publicConfig(cfg)).includes("SECRET"))
     })
 
-    test("no APIs, no connectors: empty, no error", () => {
+    test("no APIs, no connectors: empty, no error", needs("cassandra", "redis", "mongodb", "elasticsearch", "kafka"), () => {
         assert.deepEqual(publicConfig({}), { sources: { minio: false, orion: false, api: false, sql: false, cassandra: false, redis: false, mongodb: false, elasticsearch: false, kafka: false }, pollInterval: null, apis: [], sqlTables: [], cassandraTables: [], redisSources: [], mongodbSources: [], elasticsearchIndices: [], kafkaTopics: [] })
     })
 

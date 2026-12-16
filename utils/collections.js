@@ -19,25 +19,27 @@
 
 const config = require("../config")
 
-const CONNECTORS = ["api", "orion", "minio", "sql", "cassandra", "redis", "mongodb", "elasticsearch", "kafka"]
+const plugins = require("./plugins")
+
+// the connectors of the core, then those of the plugins (plugins/<id>, connector: cassandra, redis, mongodb,
+// elasticsearch, kafka...)
+const pluginConnectors = plugins.connectors()
+const CONNECTORS = ["api", "orion", "minio", "sql", ...pluginConnectors.map(connector => connector.key)]
 
 const DEFAULTS = {
     api: { mongo: "sources", toMongo: true, postgres: "sources", toPostgres: true },
     orion: { mongo: "datapoints", toMongo: true, postgres: "datapoints", toPostgres: false },
     minio: { mongo: "minio", toMongo: true, toPostgres: true },
     sql: { mongo: "sql", toMongo: true, postgres: "sql_records", toPostgres: false },
-    cassandra: { mongo: "cassandra", toMongo: true, postgres: "cassandra_records", toPostgres: false },
-    redis: { mongo: "redis", toMongo: true, postgres: "redis_records", toPostgres: false },
-    mongodb: { mongo: "mongodb", toMongo: true, postgres: "mongodb_records", toPostgres: false },
-    elasticsearch: { mongo: "elasticsearch", toMongo: true, postgres: "elasticsearch_records", toPostgres: false },
-    kafka: { mongo: "kafka", toMongo: true, postgres: "kafka_records", toPostgres: false }
+    ...Object.fromEntries(pluginConnectors.map(connector => [connector.key,
+        connector.collection || { mongo: connector.key, toMongo: true, postgres: connector.key + "_records", toPostgres: false }]))
 }
 
 // The field holding the origin (url) of a record: replace / rebuild / remove work by origin.
 // MinIO documents have no such field: their origin is the file (see minioConnector.minioOrigin).
 // sql, cassandra, redis, mongodb, elasticsearch, kafka: the database and table (or topic) (or query, keys, stream) the documents come from, without credentials
 // (utils/rowDocuments.js).
-const ORIGIN_FIELD = { api: "source", orion: "fromUrl", sql: "source", cassandra: "source", redis: "source", mongodb: "source", elasticsearch: "source", kafka: "source" }
+const ORIGIN_FIELD = { api: "source", orion: "fromUrl", sql: "source", ...Object.fromEntries(pluginConnectors.map(connector => [connector.key, "source"])) }
 
 const SQL_NAME = /^[a-zA-Z_][a-zA-Z0-9_]*$/
 
@@ -84,7 +86,8 @@ function validateCollections() {
 function collectionModel(connector) {
     const models = require("../api/models/Models")
     const { mongo } = collectionSettings(connector)
-    return { api: models.recordModel, orion: models.datapointModel, minio: models.minioModel, sql: models.rowModel, cassandra: models.rowModel, redis: models.rowModel, mongodb: models.rowModel, elasticsearch: models.rowModel, kafka: models.rowModel }[connector](mongo)
+    // the database connectors (sql and those of the plugins): a document per row / key / entry
+    return ({ api: models.recordModel, orion: models.datapointModel, minio: models.minioModel }[connector] || models.rowModel)(mongo)
 }
 
 // PostgreSQL table of a MinIO bucket (one per bucket): its name, unless reserved - the tables of the other connectors

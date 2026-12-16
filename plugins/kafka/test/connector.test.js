@@ -1,8 +1,8 @@
 // kafkaConnector: the messages of Kafka topics into the "kafka" collection. The brokers are the fake of
 // helpers/fakeKafka.js (the part of kafkajs the connector uses); the documents are stored in the real test MongoDB.
-const { load, config, resetConfig } = require("./helpers/env")
-const db = require("./helpers/db")
-const { createFakeKafka } = require("./helpers/fakeKafka")
+const { load, config, resetConfig } = require("../../../test/helpers/env")
+const db = require("../../../test/helpers/db")
+const { createFakeKafka } = require("../../../test/helpers/fakeKafka")
 const { test, describe, before, after, beforeEach, afterEach } = require("node:test")
 const assert = require("node:assert/strict")
 
@@ -15,8 +15,8 @@ const ORIGIN = "kafka://kafka1:9092,kafka2:9092/orders"
 
 before(async () => {
     await db.setup(__filename)
-    kafka = load("inputConnectors/kafkaConnector.js")
-    nosql = load("utils/nosqlClients.js")
+    kafka = load("plugins/kafka/connector.js")
+    nosql = load("plugins/kafka/client.js")
     Kf = load("utils/collections.js").collectionModel("kafka")
 })
 after(async () => {

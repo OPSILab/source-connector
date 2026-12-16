@@ -1,8 +1,8 @@
 // mongodbConnector with subscribe: the changes of a collection followed with change streams. They need a replica set:
 // MONGO_RS_TEST_URL (default mongodb://127.0.0.1:27020/?directConnection=true, the mongo-rs service of
 // docker-compose.test.yml); without it these tests are skipped. The copies are stored in the usual test MongoDB.
-const { load, config, resetConfig } = require("./helpers/env")
-const db = require("./helpers/db")
+const { load, config, resetConfig } = require("../../../test/helpers/env")
+const db = require("../../../test/helpers/db")
 const { test, describe, before, after, beforeEach, afterEach } = require("node:test")
 const assert = require("node:assert/strict")
 const { MongoClient, ObjectId } = require("mongoose").mongo
@@ -36,7 +36,7 @@ const names = async () => (await docs()).map(d => d.name)
 
 before(async () => {
     await db.setup(__filename)
-    mongodb = load("inputConnectors/mongodbConnector.js")
+    mongodb = load("plugins/mongodb/connector.js")
     Mongodb = load("utils/collections.js").collectionModel("mongodb")
     State = load("api/models/IncrementalState.js")
     client = new MongoClient(RS_URL, { serverSelectionTimeoutMS: 3000 })

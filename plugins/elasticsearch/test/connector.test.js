@@ -1,9 +1,9 @@
 // elasticsearchConnector: the documents of Elasticsearch / OpenSearch indices into the "elasticsearch" collection.
 // The server is the fake of helpers/fakeSearch.js (the REST API the connector uses); the documents are stored in the
 // real test MongoDB.
-const { load, config } = require("./helpers/env")
-const db = require("./helpers/db")
-const { startFakeSearch } = require("./helpers/fakeSearch")
+const { load, config } = require("../../../test/helpers/env")
+const db = require("../../../test/helpers/db")
+const { startFakeSearch } = require("../../../test/helpers/fakeSearch")
 const { test, describe, before, after, beforeEach } = require("node:test")
 const assert = require("node:assert/strict")
 
@@ -15,7 +15,7 @@ const origin = (index = "events") => `elasticsearch://127.0.0.1:${new URL(fake.u
 
 before(async () => {
     await db.setup(__filename)
-    es = load("inputConnectors/elasticsearchConnector.js")
+    es = load("plugins/elasticsearch/connector.js")
     Es = load("utils/collections.js").collectionModel("elasticsearch")
     fake = await startFakeSearch()
 })

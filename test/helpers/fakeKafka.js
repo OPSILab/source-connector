@@ -1,4 +1,4 @@
-// A fake of the part of kafkajs the suite uses (utils/nosqlClients.js kafkaClient): Kafka -> consumer (connect,
+// A fake of the part of kafkajs the suite uses (plugins/kafka/client.js kafkaClient): Kafka -> consumer (connect,
 // subscribe, run with eachBatch, seek, on CRASH, disconnect) and admin (fetchTopicOffsets). The topics live in memory;
 // the offsets committed per group too. The same file is in the Query-Engine tests.
 //

@@ -2,7 +2,7 @@
 // the Query-Engine searches live: the checks of the configuration of a table and the SELECTs sent, for every kind of
 // database. Each SQL database is a plugin (plugins/<id>/index.js: its adapter, on its own driver, required only when a
 // database of that kind is configured; the interface: utils/plugins.js), with what they share in utils/sqlCommon.js.
-// The same file is in the Source-Connector and the Query-Engine, with utils/sourceOrigins.js and utils/nosqlClients.js.
+// The same file is in the Source-Connector and the Query-Engine, with utils/sourceOrigins.js.
 //
 //   plugin       clients                   driver                      placeholders   a page of rows
 //   postgres     postgres, redshift        pg                          $1, $2         LIMIT n OFFSET k

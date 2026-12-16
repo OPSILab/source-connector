@@ -1,7 +1,7 @@
 // redisConnector: the keys and the streams of Redis into the "redis" collection. On a real Redis (REDIS_TEST_URL,
 // default the redis of docker-compose.test.yml); without it the tests that need it are skipped.
-const { load, config } = require("./helpers/env")
-const db = require("./helpers/db")
+const { load, config } = require("../../../test/helpers/env")
+const db = require("../../../test/helpers/db")
 const { test, describe, before, after, beforeEach } = require("node:test")
 const assert = require("node:assert/strict")
 
@@ -14,7 +14,7 @@ const docs = async (filter = {}) => (await db.docs(Redis, filter)).sort((a, b) =
 
 before(async () => {
     await db.setup(__filename)
-    redisConnector = load("inputConnectors/redisConnector.js")
+    redisConnector = load("plugins/redis/connector.js")
     Redis = load("utils/collections.js").collectionModel("redis")
     const url = new URL(REDIS_URL)
     connection = { host: url.hostname, port: Number(url.port || 6379), db: DB, ...(url.password ? { password: decodeURIComponent(url.password) } : {}) }

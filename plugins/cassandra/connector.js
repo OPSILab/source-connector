@@ -20,10 +20,10 @@
 // source: cassandra://host:port/keyspace/table (or .../query/<name>), never the user or the password.
 // Only SELECTs are sent. Use a role that can only read.
 
-const config = require("../config")
-const { documentOf, replaceByPages, schedule, poller, writes } = require("../utils/rowDocuments")
-const { cassandraOrigin: originOf } = require("../utils/sourceOrigins")
-const { idColumnsOf, checkCassandraTable: checkTable, cassandraClient, cassandraPages } = require("../utils/nosqlClients")
+const config = require("../../config")
+const { documentOf, replaceByPages, schedule, poller, writes } = require("../../utils/rowDocuments")
+const { cassandraOrigin: originOf } = require("./client")
+const { idColumnsOf, checkCassandraTable: checkTable, cassandraClient, cassandraPages } = require("./client")
 
 const CONNECTOR = "cassandra"
 const DEFAULT_FETCH = 1000

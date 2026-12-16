@@ -2,6 +2,7 @@
 const { load, config, resetConfig } = require("./helpers/env")
 const { test, describe, beforeEach } = require("node:test")
 const assert = require("node:assert/strict")
+const { hasPlugins } = require("./helpers/plugins")
 
 const collections = load("utils/collections.js")
 
@@ -14,11 +15,11 @@ describe("collectionSettings", () => {
         assert.deepEqual(collections.collectionSettings("orion"), { connector: "orion", mongo: "datapoints", postgres: "datapoints", toMongo: true, toPostgres: false, originField: "fromUrl" })
         assert.deepEqual(collections.collectionSettings("minio"), { connector: "minio", mongo: "minio", postgres: undefined, toMongo: true, toPostgres: true, originField: undefined })
         assert.deepEqual(collections.collectionSettings("sql"), { connector: "sql", mongo: "sql", postgres: "sql_records", toMongo: true, toPostgres: false, originField: "source" })
-        assert.deepEqual(collections.collectionSettings("cassandra"), { connector: "cassandra", mongo: "cassandra", postgres: "cassandra_records", toMongo: true, toPostgres: false, originField: "source" })
-        assert.deepEqual(collections.collectionSettings("redis"), { connector: "redis", mongo: "redis", postgres: "redis_records", toMongo: true, toPostgres: false, originField: "source" })
-        assert.deepEqual(collections.collectionSettings("mongodb"), { connector: "mongodb", mongo: "mongodb", postgres: "mongodb_records", toMongo: true, toPostgres: false, originField: "source" })
-        assert.deepEqual(collections.collectionSettings("elasticsearch"), { connector: "elasticsearch", mongo: "elasticsearch", postgres: "elasticsearch_records", toMongo: true, toPostgres: false, originField: "source" })
-        assert.deepEqual(collections.collectionSettings("kafka"), { connector: "kafka", mongo: "kafka", postgres: "kafka_records", toMongo: true, toPostgres: false, originField: "source" })
+        if (hasPlugins("cassandra")) assert.deepEqual(collections.collectionSettings("cassandra"), { connector: "cassandra", mongo: "cassandra", postgres: "cassandra_records", toMongo: true, toPostgres: false, originField: "source" })
+        if (hasPlugins("redis")) assert.deepEqual(collections.collectionSettings("redis"), { connector: "redis", mongo: "redis", postgres: "redis_records", toMongo: true, toPostgres: false, originField: "source" })
+        if (hasPlugins("mongodb")) assert.deepEqual(collections.collectionSettings("mongodb"), { connector: "mongodb", mongo: "mongodb", postgres: "mongodb_records", toMongo: true, toPostgres: false, originField: "source" })
+        if (hasPlugins("elasticsearch")) assert.deepEqual(collections.collectionSettings("elasticsearch"), { connector: "elasticsearch", mongo: "elasticsearch", postgres: "elasticsearch_records", toMongo: true, toPostgres: false, originField: "source" })
+        if (hasPlugins("kafka")) assert.deepEqual(collections.collectionSettings("kafka"), { connector: "kafka", mongo: "kafka", postgres: "kafka_records", toMongo: true, toPostgres: false, originField: "source" })
     })
 
     test("config overrides, field by field", () => {

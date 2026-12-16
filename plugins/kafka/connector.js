@@ -26,12 +26,12 @@
 // debeziumTable. source: kafka://<brokers>/<topic>, never the user or the password.
 
 const logger = require("percocologger")
-const config = require("../config")
-const { storeRecords, clearOrigin } = require("../utils/sourceRecords")
-const { createCollector } = require("../utils/entriesStore")
-const { documentOf, removeIds, writes } = require("../utils/rowDocuments")
-const { kafkaOrigin: originOf } = require("../utils/sourceOrigins")
-const { checkKafkaTopic: checkTopic, kafkaClient, kafkaRecord, kafkaSourceId } = require("../utils/nosqlClients")
+const config = require("../../config")
+const { storeRecords, clearOrigin } = require("../../utils/sourceRecords")
+const { createCollector } = require("../../utils/entriesStore")
+const { documentOf, removeIds, writes } = require("../../utils/rowDocuments")
+const { kafkaOrigin: originOf } = require("./client")
+const { checkKafkaTopic: checkTopic, kafkaClient, kafkaRecord, kafkaSourceId } = require("./client")
 
 const CONNECTOR = "kafka"
 const DEFAULT_BATCH = 500

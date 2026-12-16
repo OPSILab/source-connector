@@ -1,7 +1,7 @@
 // mongodbConnector: the documents of another MongoDB into the "mongodb" collection. The "other" MongoDB is a database
 // of its own on the test server (helpers/db.js MONGO_URL).
-const { load, config } = require("./helpers/env")
-const db = require("./helpers/db")
+const { load, config } = require("../../../test/helpers/env")
+const db = require("../../../test/helpers/db")
 const { test, describe, before, after, beforeEach } = require("node:test")
 const assert = require("node:assert/strict")
 
@@ -14,7 +14,7 @@ const entry = (extra = {}) => ({ name: "Events", connection, database: EXTERNAL_
 
 before(async () => {
     await db.setup(__filename)
-    mongodb = load("inputConnectors/mongodbConnector.js")
+    mongodb = load("plugins/mongodb/connector.js")
     Mongodb = load("utils/collections.js").collectionModel("mongodb")
     const url = new URL(db.MONGO_URL)
     connection = { uri: db.MONGO_URL }

@@ -36,13 +36,14 @@
 // point of its oplog. With subscribe idField must be _id (a delete only says the _id).
 
 const logger = require("percocologger")
-const config = require("../config")
-const { storeRecords, clearOrigin } = require("../utils/sourceRecords")
-const { createCollector } = require("../utils/entriesStore")
-const { documentOf, replaceByPages, removeIds, schedule, poller, writes } = require("../utils/rowDocuments")
-const { mongodbOrigin: originOf, plainValue } = require("../utils/sourceOrigins")
-const { checkMongoSource: checkSource, mongoClient, mongoPages } = require("../utils/nosqlClients")
-const IncrementalState = require("../api/models/IncrementalState")
+const config = require("../../config")
+const { storeRecords, clearOrigin } = require("../../utils/sourceRecords")
+const { createCollector } = require("../../utils/entriesStore")
+const { documentOf, replaceByPages, removeIds, schedule, poller, writes } = require("../../utils/rowDocuments")
+const { mongodbOrigin: originOf } = require("./client")
+const { plainValue } = require("../../utils/sourceOrigins")
+const { checkMongoSource: checkSource, mongoClient, mongoPages } = require("./client")
+const IncrementalState = require("../../api/models/IncrementalState")
 
 const CONNECTOR = "mongodb"
 const DEFAULT_BATCH = 1000

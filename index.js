@@ -30,16 +30,10 @@ mongoose.connect(config.mongo, { useNewUrlParser: true, useUnifiedTopology: true
             require("./inputConnectors/apiConnector")
         if (config.sourceConnectors.sqlConnector)
             require("./inputConnectors/sqlConnector").start()
-        if (config.sourceConnectors.cassandraConnector)
-            require("./inputConnectors/cassandraConnector").start()
-        if (config.sourceConnectors.redisConnector)
-            require("./inputConnectors/redisConnector").start()
-        if (config.sourceConnectors.mongodbConnector)
-            require("./inputConnectors/mongodbConnector").start()
-        if (config.sourceConnectors.elasticsearchConnector)
-            require("./inputConnectors/elasticsearchConnector").start()
-        if (config.sourceConnectors.kafkaConnector)
-            require("./inputConnectors/kafkaConnector").start()
+        // the connectors of the plugins (plugins/<id>, connector): those turned on in sourceConnectors
+        for (const connector of require("./utils/plugins").connectors())
+            if (config.sourceConnectors[connector.flag])
+                connector.start()
     });
     logger.info(`Node.js version: ${process.version}`);
 })

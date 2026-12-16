@@ -256,7 +256,7 @@ module.exports = {
       // }
     ]
   },
-  // The rows of Cassandra tables (inputConnectors/cassandraConnector.js), with sourceConnectors.cassandraConnector:
+  // The rows of Cassandra tables (plugin cassandra, plugins/cassandra/connector.js), with sourceConnectors.cassandraConnector:
   // into collections.cassandra, every pollInterval ms, each poll the whole table (or CQL query) replacing it.
   // connection.host: one host or a list; localDataCenter: the data center of the hosts (e.g. "datacenter1").
   cassandraConnectorConfig: {
@@ -271,7 +271,7 @@ module.exports = {
       // }
     ]
   },
-  // The keys and the streams of Redis (inputConnectors/redisConnector.js), with sourceConnectors.redisConnector: into
+  // The keys and the streams of Redis (plugin redis, plugins/redis/connector.js), with sourceConnectors.redisConnector: into
   // collections.redis, every pollInterval ms. match: the keys of a pattern, one document each, replaced at every poll;
   // stream: the entries of a stream, only the new ones at each poll; with subscribe: true, as they arrive (no polls).
   redisConnectorConfig: {
@@ -284,7 +284,7 @@ module.exports = {
       // { name: "Live", connection: { host: "redis.example.org" }, stream: "live", subscribe: true }
     ]
   },
-  // The documents of collections of other MongoDB servers (inputConnectors/mongodbConnector.js), with
+  // The documents of collections of other MongoDB servers (plugin mongodb, plugins/mongodb/connector.js), with
   // sourceConnectors.mongodbConnector: into collections.mongodb, every pollInterval ms. filter: a query (reading
   // operators only). incrementalField: each poll reads only the documents with a greater value (startValue: the first
   // poll from it); without it, every poll reads the whole collection and replaces it. subscribe: true (a replica set):
@@ -304,7 +304,7 @@ module.exports = {
       // }
     ]
   },
-  // The documents of Elasticsearch / OpenSearch indices (inputConnectors/elasticsearchConnector.js), with
+  // The documents of Elasticsearch / OpenSearch indices (plugin elasticsearch, plugins/elasticsearch/connector.js), with
   // sourceConnectors.elasticsearchConnector: into collections.elasticsearch, every pollInterval ms. query: a query of the
   // Query DSL. incrementalField: each poll reads only the documents with a greater value (startValue: the first poll
   // from it); without it, every poll reads the whole index and replaces it.
@@ -322,7 +322,7 @@ module.exports = {
       // }
     ]
   },
-  // The messages of Kafka topics (inputConnectors/kafkaConnector.js), with sourceConnectors.kafkaConnector: into
+  // The messages of Kafka topics (plugin kafka, plugins/kafka/connector.js), with sourceConnectors.kafkaConnector: into
   // collections.kafka as they arrive (a consumer per topic, in the consumer group groupId: the position is committed in
   // Kafka). format: json / text / debezium (the change events of Debezium: the rows of the table). mode: append (every
   // message a document) / upsert (one per key, the latest). fromBeginning: the first time, the whole topic.

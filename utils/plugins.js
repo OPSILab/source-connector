@@ -17,6 +17,14 @@
 //                   needs, driver, databaseHint, tableHint,                    // a table: entry.table
 //                   series, language, defaultPort }                            // series: entry.query over a range of time
 //     },
+//     connector: {                       // a connector: what it reads, copied by the Source-Connector, searched live by
+//                                        // the Query-Engine (the documents in collections.<key>)
+//       key, flag, configKey, list,      // e.g. "kafka", sourceConnectors.kafkaConnector, kafkaConnectorConfig.topics
+//       label, one, collection,          // "Kafka topics", "Kafka topic", its default collection settings
+//       publicKey, publicExtra,          // GET /api/config: kafkaTopics, more public fields of an entry
+//       searchByDefault, searchLimits,   // simpleSearchOptions.<key> and its limits (defaults)
+//       originOf(entry), start(), search(entry, value, context)   // needed
+//     },
 //     helpers: { ... }                   // optional: functions of its own, for its tests
 //   }
 //   plugins/<id>/test/*.test.js      its tests (the Source-Connector runs them with npm test)
@@ -32,6 +40,8 @@ const API_VERSIONS = [1]
 const FOLDER = path.join(__dirname, "..", "plugins")
 const SQL_NEEDED = ["open", "placeholder", "page", "quote", "text"]
 const TABLE_NEEDED = ["open"]
+const CONNECTOR_NEEDED = { key: "string", flag: "string", configKey: "string", list: "string", originOf: "function", start: "function", search: "function" }
+const CORE_CONNECTORS = ["api", "orion", "minio", "sql"]
 
 function warn(message) {
     try {
@@ -83,6 +93,18 @@ function problemsOf(plugin, id) {
         if (both.length)
             problems.push(`${both.join(", ")} both in sqlClients and tableClients`)
     }
+    if (plugin.connector !== undefined) {
+        const connector = plugin.connector
+        if (!connector || typeof connector != "object")
+            problems.push("connector is not an object")
+        else {
+            for (const [key, type] of Object.entries(CONNECTOR_NEEDED))
+                if (typeof connector[key] != type)
+                    problems.push(`connector.${key} is not a ${type}`)
+            if (CORE_CONNECTORS.includes(connector.key))
+                problems.push(`connector.key ${connector.key} is a connector of the core`)
+        }
+    }
     return problems
 }
 
@@ -105,7 +127,7 @@ function load(folder = FOLDER) {
             continue
         }
         const problems = problemsOf(plugin, id)
-        const given = [...Object.keys(plugin?.sqlClients || {}), ...Object.keys(plugin?.tableClients || {})]
+        const given = [...Object.keys(plugin?.sqlClients || {}), ...Object.keys(plugin?.tableClients || {}), ...(plugin?.connector?.key ? ["connector " + plugin.connector.key] : [])]
         const taken = given.filter(client => clients.has(client))
         if (taken.length)
             problems.push(`its databases ${taken.join(", ")} are given by ${taken.map(client => clients.get(client)).join(", ")}`)
@@ -136,8 +158,14 @@ function tableClients() {
     return Object.assign({}, ...plugins().map(plugin => plugin.tableClients || {}))
 }
 
-// The plugins as anyone may see them (no code): GET /api/config, the wizard
-const publicList = () => plugins().map(({ id, name, description, apiVersion, sqlClients: sql, tableClients: tables }) =>
-    ({ id, name, description, apiVersion, sqlClients: Object.keys(sql || {}), tableClients: Object.keys(tables || {}) }))
+// The connectors given by the plugins: [connector] (plugin.connector, with the id of its plugin)
+function connectors() {
+    return plugins().filter(plugin => plugin.connector).map(plugin => ({ ...plugin.connector, plugin: plugin.id }))
+}
+const connectorOf = key => connectors().find(connector => connector.key === key)
 
-module.exports = { API_VERSIONS, plugins, sqlClients, tableClients, publicList, load, problemsOf, reload: () => { loaded = undefined } }
+// The plugins as anyone may see them (no code): GET /api/config, the wizard
+const publicList = () => plugins().map(({ id, name, description, apiVersion, sqlClients: sql, tableClients: tables, connector }) =>
+    ({ id, name, description, apiVersion, sqlClients: Object.keys(sql || {}), tableClients: Object.keys(tables || {}), connector: connector?.key }))
+
+module.exports = { API_VERSIONS, CORE_CONNECTORS, plugins, sqlClients, tableClients, connectors, connectorOf, publicList, load, problemsOf, reload: () => { loaded = undefined } }

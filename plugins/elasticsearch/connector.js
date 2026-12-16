@@ -23,13 +23,13 @@
 // collection (_id = source). Documents without the field are not read. Only searches are sent.
 
 const logger = require("percocologger")
-const config = require("../config")
-const { storeRecords } = require("../utils/sourceRecords")
-const { createCollector } = require("../utils/entriesStore")
-const { documentOf, replaceByPages, removeIds, schedule, poller, writes } = require("../utils/rowDocuments")
-const { searchOrigin: originOf } = require("../utils/sourceOrigins")
-const { checkSearchIndex: checkIndex, searchPost, searchQuery, searchScrollPages, hitFields } = require("../utils/nosqlClients")
-const IncrementalState = require("../api/models/IncrementalState")
+const config = require("../../config")
+const { storeRecords } = require("../../utils/sourceRecords")
+const { createCollector } = require("../../utils/entriesStore")
+const { documentOf, replaceByPages, removeIds, schedule, poller, writes } = require("../../utils/rowDocuments")
+const { searchOrigin: originOf } = require("./client")
+const { checkSearchIndex: checkIndex, searchPost, searchQuery, searchScrollPages, hitFields } = require("./client")
+const IncrementalState = require("../../api/models/IncrementalState")
 
 const CONNECTOR = "elasticsearch"
 const DEFAULT_BATCH = 1000

@@ -6,7 +6,8 @@
 // here: never headers, credentials, tokens, query params, bodies, connections or queries. In the urls the user and password are dropped and the values of the query params that look like
 // credentials are hidden.
 const config = require("../config")
-const { sqlOrigin: originOf, cassandraOrigin, redisOrigin, mongodbOrigin, searchOrigin, kafkaOrigin } = require("./sourceOrigins")
+const { sqlOrigin: originOf } = require("./sourceOrigins")
+const plugins = require("./plugins")
 
 const SENSITIVE = /pass|secret|token|key|auth|credential|signature|session|cookie/i
 
@@ -71,20 +72,14 @@ function publicConfig(cfg = config) {
             orion: !!sources.orionConnector,
             api: !!sources.apiConnector,
             sql: !!sources.sqlConnector,
-            cassandra: !!sources.cassandraConnector,
-            redis: !!sources.redisConnector,
-            mongodb: !!sources.mongodbConnector,
-            elasticsearch: !!sources.elasticsearchConnector,
-            kafka: !!sources.kafkaConnector
+            ...Object.fromEntries(plugins.connectors().map(connector => [connector.key, !!sources[connector.flag]]))
         },
         pollInterval: Number.isFinite(cfg.apiConnectorConfig?.pollInterval) ? cfg.apiConnectorConfig.pollInterval : null,
         apis: (Array.isArray(cfg.apiConnectorConfig?.apiUrls) ? cfg.apiConnectorConfig.apiUrls : []).filter(api => api && typeof api == "object").map(publicApi),
         sqlTables: listOf(cfg.sqlConnectorConfig?.tables).map(publicSqlTable),
-        cassandraTables: listOf(cfg.cassandraConnectorConfig?.tables).map(entry => publicEntry(entry, cassandraOrigin)),
-        redisSources: listOf(cfg.redisConnectorConfig?.sources).map(entry => publicEntry(entry, redisOrigin, { stream: !!entry.stream })),
-        mongodbSources: listOf(cfg.mongodbConnectorConfig?.sources).map(entry => publicEntry(entry, mongodbOrigin, { incremental: !!entry.incrementalField })),
-        elasticsearchIndices: listOf(cfg.elasticsearchConnectorConfig?.indices).map(entry => publicEntry(entry, searchOrigin, { incremental: !!entry.incrementalField })),
-        kafkaTopics: listOf(cfg.kafkaConnectorConfig?.topics).map(entry => publicEntry(entry, kafkaOrigin, { format: ["json", "text", "debezium"].includes(entry.format) ? entry.format : "json" }))
+        // the entries of the connectors of the plugins (cassandraTables, redisSources, ...): name, source, public extras
+        ...Object.fromEntries(plugins.connectors().filter(connector => connector.publicKey).map(connector => [connector.publicKey,
+            listOf(cfg[connector.configKey]?.[connector.list]).map(entry => publicEntry(entry, connector.originOf, connector.publicExtra ? connector.publicExtra(entry) : {}))]))
     }
 }
 

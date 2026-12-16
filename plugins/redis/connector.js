@@ -29,13 +29,13 @@
 // Not for Redis Cluster (one node only).
 
 const logger = require("percocologger")
-const config = require("../config")
-const { storeRecords } = require("../utils/sourceRecords")
-const { createCollector } = require("../utils/entriesStore")
-const { documentOf, replaceByPages, removeIds, schedule, poller, writes } = require("../utils/rowDocuments")
-const { redisOrigin: originOf } = require("../utils/sourceOrigins")
-const { REDIS_TYPES, checkRedisSource: checkSource, redisClient, parsed, parseOf, keyFields, entryFields, redisKeyPages } = require("../utils/nosqlClients")
-const IncrementalState = require("../api/models/IncrementalState")
+const config = require("../../config")
+const { storeRecords } = require("../../utils/sourceRecords")
+const { createCollector } = require("../../utils/entriesStore")
+const { documentOf, replaceByPages, removeIds, schedule, poller, writes } = require("../../utils/rowDocuments")
+const { redisOrigin: originOf } = require("./client")
+const { REDIS_TYPES, checkRedisSource: checkSource, redisClient, parsed, parseOf, keyFields, entryFields, redisKeyPages } = require("./client")
+const IncrementalState = require("../../api/models/IncrementalState")
 
 const CONNECTOR = "redis"
 const DEFAULT_BATCH = 500

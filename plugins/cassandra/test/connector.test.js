@@ -2,8 +2,8 @@
 // client answering pages of rows made with the driver's own types (Row, Uuid, Long, LocalDate, Tuple...). On a real
 // Cassandra only with CASSANDRA_TEST_HOST (e.g. 127.0.0.1:9043: the cassandra of docker-compose.test-heavy.yml, npm run
 // test:db:heavy; data center CASSANDRA_TEST_DC, default datacenter1).
-const { load, config } = require("./helpers/env")
-const db = require("./helpers/db")
+const { load, config } = require("../../../test/helpers/env")
+const db = require("../../../test/helpers/db")
 const { test, describe, before, after, beforeEach, afterEach } = require("node:test")
 const assert = require("node:assert/strict")
 const { types } = require("cassandra-driver")
@@ -39,7 +39,7 @@ function fakeClient(rows, { failAt, connectError } = {}) {
 
 before(async () => {
     await db.setup(__filename)
-    cassandra = load("inputConnectors/cassandraConnector.js")
+    cassandra = load("plugins/cassandra/connector.js")
     Cassandra = load("utils/collections.js").collectionModel("cassandra")
 })
 after(db.teardown)
