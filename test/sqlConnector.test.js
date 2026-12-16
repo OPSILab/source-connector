@@ -242,6 +242,56 @@ describe("ClickHouse", () => {
     })
 })
 
+describe("Prometheus incremental (a fake API: a point every step of the time asked)", () => {
+    test("the first poll the last range; then only the points after the last one asked, added; a poll with nothing new", async () => {
+        const http = require("http")
+        const asked = []
+        const server = http.createServer((req, res) => {
+            let body = ""
+            req.on("data", c => body += c)
+            req.on("end", () => {
+                const form = new URLSearchParams(body)
+                const [start, end, step] = ["start", "end", "step"].map(k => Number(form.get(k)))
+                asked.push({ start, end, step })
+                const values = []
+                for (let t = start; t <= end + 1e-9; t += step)
+                    values.push([t, String(Math.round(t) % 7)])
+                res.setHeader("Content-Type", "application/json")
+                res.end(JSON.stringify({ status: "success", data: { resultType: "matrix", result: [{ metric: { job: "api" }, values }] } }))
+            })
+        })
+        await new Promise(r => server.listen(0, "127.0.0.1", r))
+        try {
+            const entry = { name: "Up", client: "prometheus", connection: { host: "127.0.0.1", port: server.address().port }, query: "up", range: "10m", step: "1m", incremental: true }
+            const origin = sql.originOf(entry)
+            const State = require("mongoose").connection.db.collection("incrementalstate")
+            assert.equal(await sql.pollTable(entry), 11)
+            const state = await State.findOne({ _id: origin })
+            assert.equal(Number(state.seriesPosition), asked[0].end)
+            // nothing new yet: no request
+            assert.equal(await sql.pollTable(entry), 0)
+            assert.equal(asked.length, 1)
+            // three minutes later: the three points after the last one
+            const now = Date.now
+            Date.now = () => now() + 180 * 1000
+            try {
+                assert.equal(await sql.pollTable(entry), 3)
+            }
+            finally {
+                Date.now = now
+            }
+            assert.equal(asked[1].start, Number(state.seriesPosition) + 60)
+            const stored = await docs({ source: origin })
+            assert.equal(stored.length, 14)
+            assert.ok(stored.every(d => d.job == "api" && d.timestamp instanceof Date && typeof d.value == "number"))
+            assert.equal(new Set(stored.map(d => d.timestamp.getTime())).size, 14)
+        }
+        finally {
+            server.close()
+        }
+    })
+})
+
 describe("configuration and SQL", () => {
     test("checkTable: client, connection, table or query (one SELECT, named), plain names", () => {
         assert.deepEqual(sql.checkTable(pgEntry()), [])

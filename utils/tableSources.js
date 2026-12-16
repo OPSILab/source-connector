@@ -38,8 +38,14 @@
 //                 a path (https://monitor.example.org/prometheus); user / password: basic auth; token: a bearer token;
 //                 tenant: the X-Scope-OrgID header (Loki, Mimir, Cortex with more tenants); options.headers: others.
 //                 A label named as one of those columns is kept as label_<name>.
+//                 entry.lag: the end of the time read is now minus lag (data that comes late). Incremental
+//                 (entry.incremental, pages(entry, size, { incremental: true, after })): from the position of the poll
+//                 before (`after`), else from entry.startValue, else the last range; the pages carry page.position
+//                 (where the next poll starts: the last point asked, the end of the time of the log lines read; also
+//                 on an empty page). Long times are read in more requests (Prometheus 10000 points, Loki a day).
 //
-// open(kind, connection, driver) -> { pages(entry, size): async generator of arrays of rows (plain objects), close() }
+// open(kind, connection, driver) -> { pages(entry, size, options): async generator of arrays of rows (plain objects),
+// close() }
 
 const zlib = require("zlib")
 const crypto = require("crypto")
@@ -672,56 +678,115 @@ function seriesRows(data) {
     return []
 }
 
+// The time read by a poll: [start, end] in seconds. end: now (minus entry.lag); start: after the position of the
+// poll before (incremental), else entry.startValue (the first incremental poll), else end - entry.range
+function timeWindow(entry, options) {
+    const end = Date.now() / 1000 - seconds(entry.lag, 0)
+    const range = seconds(entry.range, 3600)
+    const step = seconds(entry.step, Math.max(15, Math.ceil(range / 1000)))
+    const begin = options.incremental && entry.startValue !== undefined ? new Date(entry.startValue).getTime() / 1000 : end - range
+    return { end, range, step, begin }
+}
+const LOKI_CHUNK = 86400 // a request of Loki covers at most a day (under its max_query_length, 721h by default) and
+// MAX_POINTS steps (it checks the resolution of the log queries too)
+const MAX_POINTS = 10000 // the points of a series in a request (Prometheus refuses more than 11000)
+
+// A page with the position reached (incremental polls): page.position, saved by the sqlConnector
+const withPosition = (rows, position) => Object.assign(rows, { position })
+
+// Prometheus. Incremental: the points every `step` from the one after the last read; the position is the time of
+// the last point asked (with or without data), in seconds
 function openPrometheus(connection) {
     const base = serverUrl(connection, 9090)
     return {
-        async *pages(entry, size) {
-            const end = Date.now() / 1000
-            const range = seconds(entry.range, 3600)
-            const step = seconds(entry.step, Math.max(15, Math.ceil(range / 1000)))
-            const data = await seriesRequest("Prometheus", "post", base + "/api/v1/query_range",
-                { query: entry.query, start: (end - range).toFixed(3), end: end.toFixed(3), step }, connection)
-            yield* inPages([seriesRows(data)], size)
+        async *pages(entry, size, options = {}) {
+            const { end, step, begin } = timeWindow(entry, options)
+            let start = options.after !== undefined && options.after !== null ? Number(options.after) + step : begin
+            while (start <= end) {
+                const last = start + Math.min(Math.floor((end - start) / step), MAX_POINTS - 1) * step
+                const data = await seriesRequest("Prometheus", "post", base + "/api/v1/query_range",
+                    { query: entry.query, start: start.toFixed(3), end: last.toFixed(3), step }, connection)
+                const rows = seriesRows(data)
+                for (let i = 0; i < rows.length; i += size)
+                    yield i + size >= rows.length && options.incremental ? withPosition(rows.slice(i, i + size), last.toFixed(3)) : rows.slice(i, i + size)
+                if (!rows.length && options.incremental)
+                    yield withPosition([], last.toFixed(3))
+                start = last + step
+            }
         },
         close: async () => { }
     }
 }
 
+// Loki. Log lines: oldest first, in requests of `limit` lines, a day at a time; incremental: from the nanosecond after
+// the position (s:<ns>, the end of the time read). A metric query: as Prometheus (m:<seconds>, its last point)
 function openLoki(connection) {
     const base = serverUrl(connection, 3100)
     return {
-        async *pages(entry, size) {
-            const end = BigInt(Date.now()) * 1000000n
-            let start = end - BigInt(Math.round(seconds(entry.range, 3600) * 1e9))
+        async *pages(entry, size, options = {}) {
+            const { end, step, begin } = timeWindow(entry, options)
             const limit = Number.isInteger(entry.limit) && entry.limit > 0 ? entry.limit : size
-            const step = entry.step !== undefined ? seconds(entry.step) : undefined
-            // the lines of the last nanosecond of a request, asked again from that nanosecond (more lines may have it)
-            let seen = new Set()
-            for (; ;) {
-                const data = await seriesRequest("Loki", "get", base + "/loki/api/v1/query_range", {
-                    query: entry.query, start: start.toString(), end: end.toString(), limit, direction: "forward", ...(step ? { step } : {})
-                }, connection)
-                if (data.resultType != "streams") {
-                    // a metric query: its series, at once
-                    yield* inPages([seriesRows(data)], size)
-                    return
+            const after = typeof options.after == "string" ? options.after : ""
+            const endNs = BigInt(Math.round(end * 1000)) * 1000000n
+            const request = (start, stop, extra) => seriesRequest("Loki", "get", base + "/loki/api/v1/query_range",
+                { query: entry.query, start: start.toString(), end: stop.toString(), step, ...extra }, connection)
+            if (after.startsWith("m:")) {
+                yield* metricPages(Number(after.slice(2)) + step)
+                return
+            }
+            const span = BigInt(Math.floor(Math.min(LOKI_CHUNK, step * MAX_POINTS))) * 1000000000n
+            let chunk = after.startsWith("s:") ? BigInt(after.slice(2)) + 1n : BigInt(Math.round(begin * 1000)) * 1000000n
+            while (chunk < endNs) {
+                const chunkEnd = chunk + span < endNs ? chunk + span : endNs
+                // the lines of the last nanosecond of a request, asked again from that nanosecond (more lines may have it)
+                let start = chunk
+                let seen = new Set()
+                for (; ;) {
+                    const data = await request(start, chunkEnd, { limit, direction: "forward" })
+                    if (data.resultType != "streams") {
+                        // a metric query: its series, MAX_POINTS points per request
+                        yield* metricPages(Number(chunk / 1000000n) / 1000)
+                        return
+                    }
+                    const rows = seriesRows(data).sort((a, b) => (BigInt(a.timestampNs) > BigInt(b.timestampNs)) - (BigInt(a.timestampNs) < BigInt(b.timestampNs)))
+                    const key = row => JSON.stringify(row)
+                    const fresh = rows.filter(row => !seen.has(key(row)))
+                    const more = rows.length >= limit
+                    const lastNs = rows.length ? BigInt(rows[rows.length - 1].timestampNs) : 0n
+                    // the position: the end of the time read (chunkEnd excluded); mid-chunk the nanosecond before the
+                    // last line (its nanosecond is read again: a line there is never lost)
+                    const position = "s:" + (more ? lastNs - 1n : chunkEnd - 1n)
+                    for (let i = 0; i < fresh.length; i += size)
+                        yield i + size >= fresh.length && options.incremental ? withPosition(fresh.slice(i, i + size), position) : fresh.slice(i, i + size)
+                    if (!fresh.length && options.incremental)
+                        yield withPosition([], position)
+                    if (!more)
+                        break
+                    if (!fresh.length || BigInt(rows[0].timestampNs) === lastNs) {
+                        // a whole request of the same nanosecond: on to the next one
+                        start = lastNs + 1n
+                        seen = new Set()
+                    }
+                    else {
+                        start = lastNs
+                        seen = new Set(rows.filter(row => BigInt(row.timestampNs) === lastNs).map(key))
+                    }
                 }
-                const rows = seriesRows(data).sort((a, b) => (BigInt(a.timestampNs) > BigInt(b.timestampNs)) - (BigInt(a.timestampNs) < BigInt(b.timestampNs)))
-                const key = row => JSON.stringify(row)
-                const fresh = rows.filter(row => !seen.has(key(row)))
-                if (fresh.length)
-                    yield* inPages([fresh], size)
-                if (rows.length < limit)
-                    return
-                const last = BigInt(rows[rows.length - 1].timestampNs)
-                if (!fresh.length || BigInt(rows[0].timestampNs) === last) {
-                    // a whole request of the same nanosecond: on to the next one
-                    start = last + 1n
-                    seen = new Set()
-                }
-                else {
-                    start = last
-                    seen = new Set(rows.filter(row => BigInt(row.timestampNs) === last).map(key))
+                chunk = chunkEnd
+            }
+
+            // the series of a metric query from `from` (seconds), MAX_POINTS points per request
+            async function* metricPages(from) {
+                let start = from
+                while (start <= end) {
+                    const last = start + Math.min(Math.floor((end - start) / step), MAX_POINTS - 1) * step
+                    const data = await request(BigInt(Math.round(start * 1000)) * 1000000n, BigInt(Math.round(last * 1000)) * 1000000n)
+                    const rows = seriesRows(data)
+                    for (let i = 0; i < rows.length; i += size)
+                        yield i + size >= rows.length && options.incremental ? withPosition(rows.slice(i, i + size), "m:" + last.toFixed(3)) : rows.slice(i, i + size)
+                    if (!rows.length && options.incremental)
+                        yield withPosition([], "m:" + last.toFixed(3))
+                    start = last + step
                 }
             }
         },

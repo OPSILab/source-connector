@@ -38,7 +38,8 @@
 // Ignite: host (port 10800), database the schema (default PUBLIC), options.cache the name of a cache the queries are
 // sent through (any existing one, e.g. SQL_PUBLIC_CITY for the table PUBLIC.CITY; default: the one of the table).
 // SingleStore: as MySQL (port 3306; its cloud wants ssl). Prometheus / Loki: host the server (or its whole address),
-// port 9090 / 3100, no database; user / password basic auth, token a bearer token, tenant the X-Scope-OrgID header.
+// port 9090 / 3100, no database; user / password basic auth, token a bearer token, tenant the X-Scope-OrgID header;
+// incremental: true (instead of incrementalColumn) reads only the new points / lines.
 // database: the database (Oracle: the service name); ssl: true / an object of TLS options (SQL Server: encrypt, by
 // default true; ClickHouse: https, port 8443 instead of 8123); options: anything else, given to the driver as it is
 // (pg / mysql2 options, tedious `options`, oracledb getConnection attributes, @clickhouse/client options).
@@ -600,8 +601,12 @@ function checkTable(entry) {
         if (entry.table)
             errors.push(`${entry.client}: no table, only query (${language})`)
         if (entry.incrementalColumn)
-            errors.push(`${entry.client}: no incrementalColumn, the last range is read at every poll`)
-        for (const key of ["range", "step"])
+            errors.push(`${entry.client}: no incrementalColumn (incremental: true reads only the new points)`)
+        if (entry.incremental !== undefined && typeof entry.incremental != "boolean")
+            errors.push(`incremental must be true or false: ${JSON.stringify(entry.incremental)}`)
+        if (entry.startValue !== undefined && (entry.incremental !== true || Number.isNaN(new Date(entry.startValue).getTime())))
+            errors.push(`startValue must be a date, with incremental: true: ${JSON.stringify(entry.startValue)}`)
+        for (const key of ["range", "step", "lag"])
             if (entry[key] !== undefined && !(tableSources().seconds(entry[key]) > 0))
                 errors.push(`${key} must be a duration (e.g. 1h, 15m, 30s): ${JSON.stringify(entry[key])}`)
         if (entry.limit !== undefined && !(Number.isInteger(entry.limit) && entry.limit > 0))

@@ -26,7 +26,9 @@
 // Prometheus / Loki: { name, client: "prometheus", connection: { host }, query: "rate(http_requests_total[5m])",
 // range: "1h", step: "1m" } (Loki: query LogQL, limit the lines per request): every poll reads the last range (up to
 // now) and replaces what was stored for it, a row per point (labels, timestamp, value) or per log line (labels,
-// timestamp, timestampNs, line); no incrementalColumn.
+// timestamp, timestampNs, line); no incrementalColumn. With incremental: true the rows are added instead: each poll
+// reads from where the one before ended (the position in the incrementalstate collection, _id = source, saved after
+// every request) up to now (minus lag), the first one from startValue (a date) or the last range.
 //
 // Without incrementalColumn every poll reads the whole table and replaces what was stored for it.
 // With incrementalColumn the rows are read in its order, from the last value read (kept in the incrementalstate
@@ -158,9 +160,35 @@ async function readNew(session, entry, origin) {
     return count
 }
 
+// Prometheus, Loki incremental: the points / lines after the position reached by the poll before; the position saved
+// with the pages that carry one (the end of a request)
+async function readNewSeries(session, entry, origin) {
+    const batch = batchOf(entry)
+    const datePolled = new Date()
+    const collector = createCollector(origin, CONNECTOR)
+    const state = await IncrementalState.collection.findOne({ _id: origin })
+    let count = 0
+    for await (const rows of session.pages(entry, batch, { incremental: true, after: state?.seriesPosition })) {
+        const docs = rows.map(row => toDocument(row, entry, origin, datePolled))
+        if (docs.length) {
+            if (entry.idColumn)
+                await removeIds(CONNECTOR, origin, docs.map(doc => doc.sourceId).filter(id => id !== undefined))
+            await storeRecords(docs, origin, { connector: CONNECTOR, collector, logName: entry.name })
+            await collector.flush()
+        }
+        if (rows.position !== undefined)
+            await IncrementalState.collection.updateOne({ _id: origin }, { $set: { seriesPosition: rows.position, sqlPolled: new Date() } }, { upsert: true })
+        count += docs.length
+    }
+    logger.info(`${entry.name}: ${count} new rows (${origin})`)
+    return count
+}
+
 async function pollTable(entry, origin = originOf(entry)) {
     const session = await sqlClients.open(entry.client, entry.connection)
     try {
+        if (sqlClients.clientOf(entry.client).series && entry.incremental === true)
+            return await readNewSeries(session, entry, origin)
         return entry.incrementalColumn ? await readNew(session, entry, origin) : await readAll(session, entry, origin)
     }
     finally {

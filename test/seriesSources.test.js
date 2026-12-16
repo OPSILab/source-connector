@@ -160,6 +160,101 @@ describe("Loki", () => {
     })
 })
 
+describe("incremental", () => {
+    // Prometheus: a point at every step asked; Loki: log lines or a matrix, as asked (rate(...)), none for "{empty}"
+    const api = fakeServer((req, url, body) => {
+        if (url.pathname == "/api/v1/query_range") {
+            const form = new URLSearchParams(body)
+            const [start, end, step] = ["start", "end", "step"].map(k => Number(form.get(k)))
+            if (form.get("query") == "none")
+                return [200, { status: "success", data: { resultType: "matrix", result: [] } }]
+            const values = []
+            for (let t = start; t <= end + 1e-9; t += step)
+                values.push([t, "1"])
+            return [200, { status: "success", data: { resultType: "matrix", result: [{ metric: { job: "a" }, values }] } }]
+        }
+        const p = Object.fromEntries(url.searchParams)
+        if (p.query.startsWith("rate("))
+            return [200, { status: "success", data: { resultType: "matrix", result: [{ metric: { app: "a" }, values: [[Number(p.start) / 1e9, "2"]] }] } }]
+        if (p.query == "{empty}")
+            return [200, { status: "success", data: { resultType: "streams", result: [] } }]
+        return [200, { status: "success", data: { resultType: "streams", result: [{ stream: { app: "a" }, values: [[p.start, "first line of the time asked"]] }] } }]
+    })
+    let port
+    before(async () => { port = await api.start() })
+    after(() => api.stop())
+    const session = async client => sqlClients.open(client, { host: "127.0.0.1", port })
+    async function read(client, entry, options) {
+        const pages = []
+        for await (const page of (await session(client)).pages(entry, 4000, options))
+            pages.push(page)
+        return pages
+    }
+
+    test("Prometheus: from startValue, at most 10000 points per request, one after the other; the position on the last page of each request", async () => {
+        const startValue = new Date(Date.now() - 25000 * 1000).toISOString()
+        const pages = await read("prometheus", { client: "prometheus", query: "up", step: "1s", startValue, incremental: true }, { incremental: true })
+        const requests = api.requests.filter(r => r.path == "/api/v1/query_range")
+        assert.equal(requests.length, 3)
+        const spans = requests.map(r => [Number(r.form.start), Number(r.form.end)])
+        assert.ok(spans.every(([a, b]) => b - a <= 9999.001))
+        assert.ok(Math.abs(spans[1][0] - spans[0][1] - 1) < 0.002 && Math.abs(spans[2][0] - spans[1][1] - 1) < 0.002)
+        const positions = pages.filter(p => p.position !== undefined).map(p => p.position)
+        assert.deepEqual(positions, spans.map(([, b]) => b.toFixed(3)))
+        assert.ok(pages.flat().length >= 25000)
+    })
+
+    test("Prometheus: after a position, from the next step; nothing to read when it is the last one; an empty answer still moves the position", async () => {
+        const now = Date.now() / 1000
+        const before = api.requests.length
+        const pages = await read("prometheus", { client: "prometheus", query: "up", step: "1m", incremental: true }, { incremental: true, after: (now - 150).toFixed(3) })
+        const request = api.requests.at(-1)
+        assert.equal(api.requests.length, before + 1)
+        assert.ok(Math.abs(Number(request.form.start) - (now - 90)) < 0.01)
+        assert.equal(pages.flat().length, 2)
+        assert.equal(await read("prometheus", { client: "prometheus", query: "up", step: "1m" }, { incremental: true, after: now.toFixed(3) }).then(p => p.length), 0)
+        const empty = await read("prometheus", { client: "prometheus", query: "none", step: "1m" }, { incremental: true, after: (now - 150).toFixed(3) })
+        assert.equal(empty.length, 1)
+        assert.equal(empty[0].length, 0)
+        assert.ok(Math.abs(Number(empty[0].position) - (now - 30)) < 0.01)
+    })
+
+    test("Loki: from the nanosecond after the position, a day per request; the position the end of the time read (s:<ns>); lag", async () => {
+        const after = BigInt(Date.now() - 2 * 86400 * 1000) * 1000000n
+        const pages = await read("loki", { client: "loki", query: "{app}", lag: "5m", incremental: true }, { incremental: true, after: "s:" + after })
+        const requests = api.requests.filter(r => r.path == "/loki/api/v1/query_range" && r.params.query == "{app}")
+        // two days less the lag: two requests
+        assert.equal(requests.length, 2)
+        assert.equal(requests[0].params.start, String(after + 1n))
+        assert.equal(BigInt(requests[0].params.end) - BigInt(requests[0].params.start), 86400n * 1000000000n)
+        assert.equal(requests[1].params.start, requests[0].params.end)
+        const end = BigInt(requests[1].params.end)
+        assert.ok(Math.abs(Number(end / 1000000n) - (Date.now() - 300 * 1000)) < 5000)
+        assert.equal(pages.at(-1).position, "s:" + (end - 1n))
+        assert.deepEqual(pages.flat().map(r => r.line), Array(2).fill("first line of the time asked"))
+        // nothing in the time: the position moves all the same
+        const empty = await read("loki", { client: "loki", query: "{empty}" }, { incremental: true, after: "s:" + (end - 1n) })
+        assert.ok(empty.every(p => p.length == 0) && empty.at(-1).position.startsWith("s:"))
+    })
+
+    test("Loki, a metric query: its points (m:<seconds>), the next poll from the step after", async () => {
+        const pages = await read("loki", { client: "loki", query: "rate({app}[1m])", step: "1m", range: "10m", incremental: true }, { incremental: true })
+        assert.ok(pages.at(-1).position.startsWith("m:"))
+        const position = Number(pages.at(-1).position.slice(2))
+        await read("loki", { client: "loki", query: "rate({app}[1m])", step: "1m", incremental: true }, { incremental: true, after: "m:" + (position - 120) })
+        assert.equal(Number(BigInt(api.requests.at(-1).params.start) / 1000000n) / 1000, position - 60)
+    })
+
+    test("checkTable: incremental a boolean, startValue a date with incremental, lag a duration", () => {
+        const base = { client: "prometheus", name: "up", connection: { host: "prom" }, query: "up" }
+        assert.deepEqual(sqlClients.checkTable({ ...base, incremental: true, startValue: "2026-01-01", lag: "2m" }), [])
+        assert.deepEqual(sqlClients.checkTable({ ...base, incremental: "yes", startValue: "2026-01-01", lag: "x" }), [
+            'incremental must be true or false: "yes"', 'startValue must be a date, with incremental: true: "2026-01-01"', 'lag must be a duration (e.g. 1h, 15m, 30s): "x"'
+        ])
+        assert.deepEqual(sqlClients.checkTable({ ...base, incremental: true, startValue: "not a date" }), ['startValue must be a date, with incremental: true: "not a date"'])
+    })
+})
+
 describe("configuration", () => {
     test("checkTable: Prometheus / Loki need a query and a name, no table, no incremental column; range and step durations, limit a positive integer", () => {
         const ok = { client: "prometheus", name: "up", connection: { host: "prom" }, query: "up", range: "1h", step: "30s" }
@@ -168,7 +263,7 @@ describe("configuration", () => {
         const errors = sqlClients.checkTable({ client: "loki", connection: {}, table: "x", incrementalColumn: "ts", range: "soon", step: 0, limit: 1.5 })
         assert.deepEqual(errors, [
             "connection.host is needed", "query is needed (LogQL)", "a query needs a name (it is part of the source of its rows)",
-            "loki: no table, only query (LogQL)", "loki: no incrementalColumn, the last range is read at every poll",
+            "loki: no table, only query (LogQL)", "loki: no incrementalColumn (incremental: true reads only the new points)",
             'range must be a duration (e.g. 1h, 15m, 30s): "soon"', "step must be a duration (e.g. 1h, 15m, 30s): 0",
             "limit must be a positive integer: 1.5"
         ])

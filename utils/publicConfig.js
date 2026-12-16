@@ -53,7 +53,7 @@ function publicSqlTable(entry) {
         name: typeof entry.name == "string" ? entry.name : undefined,
         client: typeof entry.client == "string" ? entry.client.toLowerCase() : undefined,
         source: originOf(entry),
-        incremental: typeof entry.incrementalColumn == "string" && !!entry.incrementalColumn
+        incremental: typeof entry.incrementalColumn == "string" && !!entry.incrementalColumn || entry.incremental === true
     }
 }
 
