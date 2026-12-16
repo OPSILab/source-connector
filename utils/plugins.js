@@ -1,0 +1,118 @@
+// The plugins of the suite: one folder each in plugins/, the same in the Source-Connector and the Query-Engine
+// (Query-Engine/test/sharedFiles.test.js checks it). A plugin adds something the suite reads; deleting its folder (in
+// both services) removes it, config.plugins.disabled (in the config.js of each service) turns it off. The rest of the
+// suite never names a plugin: a table of a database whose plugin is missing is not read, and its check says why.
+//
+//   plugins/<id>/index.js    module.exports = {
+//     apiVersion: 1,                     // the interface it is written for (API_VERSIONS: those this suite loads)
+//     id: "<id>",                        // the name of its folder
+//     name: "SAP HANA",                  // for people (the wizard, the logs)
+//     description: "...",
+//     sqlClients: {                      // databases of the SQL connector (utils/sqlClients.js)
+//       <client>: { open, placeholder, page, quote, text,                     // needed
+//                   defaultPort, needs, driver, optionalDriver, orderRequired, backslashLike, databaseHint }
+//     },
+//     helpers: { ... }                   // optional: functions of its own, for its tests
+//   }
+//   plugins/<id>/test/*.test.js      its tests (the Source-Connector runs them with npm test)
+//
+// A plugin written for another apiVersion, without what its kind needs, or giving a client another plugin already
+// gives, is not loaded: the log says why, the rest of the suite works without it. A new capability is optional for the
+// plugins (the suite uses it where a plugin has it); a change the plugins must follow is a new apiVersion.
+
+const fs = require("fs")
+const path = require("path")
+
+const API_VERSIONS = [1]
+const FOLDER = path.join(__dirname, "..", "plugins")
+const SQL_NEEDED = ["open", "placeholder", "page", "quote", "text"]
+
+function warn(message) {
+    try {
+        require("percocologger").warn(message)
+    }
+    catch {
+        console.warn(message)
+    }
+}
+
+// config.plugins.disabled: the ids of the plugins turned off
+function disabledIds() {
+    try {
+        const list = require("../config").plugins?.disabled
+        return Array.isArray(list) ? list.map(String) : []
+    }
+    catch {
+        return []
+    }
+}
+
+// What is wrong with a plugin ([] when it can be loaded)
+function problemsOf(plugin, id) {
+    if (!plugin || typeof plugin != "object")
+        return ["its index.js exports nothing"]
+    const problems = []
+    if (!API_VERSIONS.includes(plugin.apiVersion))
+        problems.push(`apiVersion ${JSON.stringify(plugin.apiVersion)}, this suite loads ${API_VERSIONS.join(", ")}`)
+    if (plugin.id !== id)
+        problems.push(`id ${JSON.stringify(plugin.id)}, not the name of its folder`)
+    if (plugin.sqlClients !== undefined) {
+        if (!plugin.sqlClients || typeof plugin.sqlClients != "object")
+            problems.push("sqlClients is not an object")
+        else
+            for (const [client, definition] of Object.entries(plugin.sqlClients))
+                for (const key of SQL_NEEDED)
+                    if (typeof definition?.[key] != "function")
+                        problems.push(`sqlClients.${client}.${key} is not a function`)
+    }
+    return problems
+}
+
+let loaded
+// The plugins loaded: [{ id, name, description, apiVersion, sqlClients, helpers }], by id
+function load(folder = FOLDER) {
+    const disabled = disabledIds()
+    const plugins = []
+    const clients = new Map()
+    const ids = fs.existsSync(folder) ? fs.readdirSync(folder, { withFileTypes: true }).filter(e => e.isDirectory()).map(e => e.name).sort() : []
+    for (const id of ids) {
+        if (disabled.includes(id) || !fs.existsSync(path.join(folder, id, "index.js")))
+            continue
+        let plugin
+        try {
+            plugin = require(path.join(folder, id))
+        }
+        catch (error) {
+            warn(`plugin ${id} not loaded: ${error.message}`)
+            continue
+        }
+        const problems = problemsOf(plugin, id)
+        const taken = Object.keys(plugin?.sqlClients || {}).filter(client => clients.has(client))
+        if (taken.length)
+            problems.push(`its databases ${taken.join(", ")} are given by ${taken.map(client => clients.get(client)).join(", ")}`)
+        if (problems.length) {
+            warn(`plugin ${id} not loaded: ${problems.join("; ")}`)
+            continue
+        }
+        for (const client of Object.keys(plugin.sqlClients || {}))
+            clients.set(client, id)
+        plugins.push(plugin)
+    }
+    return plugins
+}
+
+function plugins() {
+    if (!loaded)
+        loaded = load()
+    return loaded
+}
+
+// The databases of the SQL connector given by the plugins: { <client>: definition }
+function sqlClients() {
+    return Object.assign({}, ...plugins().map(plugin => plugin.sqlClients || {}))
+}
+
+// The plugins as anyone may see them (no code): GET /api/config, the wizard
+const publicList = () => plugins().map(({ id, name, description, apiVersion, sqlClients: clients }) => ({ id, name, description, apiVersion, sqlClients: Object.keys(clients || {}) }))
+
+module.exports = { API_VERSIONS, plugins, sqlClients, publicList, load, problemsOf, reload: () => { loaded = undefined } }

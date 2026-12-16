@@ -3,6 +3,7 @@
 require("./helpers/env")
 const { test, describe, before, after } = require("node:test")
 const assert = require("node:assert/strict")
+const { needs } = require("./helpers/plugins")
 const http = require("http")
 const sqlClients = require("../utils/sqlClients")
 const tableSources = require("../utils/tableSources")
@@ -275,7 +276,7 @@ describe("configuration", () => {
         assert.equal(sqlOrigin({ client: "singlestore", table: "events", connection: { host: "s2.example", database: "db" } }), "singlestore://s2.example/db/events")
     })
 
-    test("SingleStore: the mysql2 client, port 3306, MySQL quoting", async () => {
+    test("SingleStore: the mysql2 client, port 3306, MySQL quoting", needs("mysql"), async () => {
         const client = sqlClients.clientOf("singlestore")
         assert.equal(client.driver, "mysql2")
         assert.equal(client.defaultPort, 3306)

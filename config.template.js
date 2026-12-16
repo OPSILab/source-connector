@@ -231,8 +231,12 @@ module.exports = {
             }
     ]*/
   },
+  // The plugins turned off (plugins/<id>, the name of the folder; e.g. ["db2", "hana"]): their databases are not
+  // read. The same list in the config of both backends. To remove a plugin for good, delete its folder in both.
+  plugins: { disabled: [] },
   // The rows of tables of external databases (inputConnectors/sqlConnector.js), with sourceConnectors.sqlConnector:
-  // into collections.sql, every pollInterval ms. client: postgres | redshift | mysql | mariadb | mssql | oracle | clickhouse | snowflake | bigquery.
+  // into collections.sql, every pollInterval ms. client: one of those of the plugins (docs/sql-connector.md) or of the
+  // tables that are not SQL.
   // table (schema.table) or query (one SELECT, without ORDER BY). idColumn: the sourceId of the documents.
   // incrementalColumn: each poll reads only the rows with a greater value (startValue: the first poll from it);
   // without it, every poll reads the whole table and replaces it. Use a database user that can only read; the

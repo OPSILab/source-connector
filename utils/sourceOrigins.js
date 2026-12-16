@@ -1,7 +1,7 @@
 // The `source` of the documents of the connectors that read other databases (sqlConnector, cassandraConnector,
 // redisConnector): where they come from, never the user or the password; and their values made plain (plainValue).
-// No dependencies: GET /api/config (utils/publicConfig.js) shows the sources too. undefined when the entry lacks what
-// they need. The same file is in the Source-Connector and the Query-Engine (its Simple search reads these databases
+// No dependencies (sqlOrigin reads the needs of the kinds of utils/sqlClients.js when it is called): GET /api/config
+// (utils/publicConfig.js) shows the sources too. undefined when the entry lacks what they need. The same file is in the Source-Connector and the Query-Engine (its Simple search reads these databases
 // live), with utils/sqlClients.js and utils/nosqlClients.js.
 //
 //   sql        <client>://host[:port]/database/<table>        or .../query/<name>
@@ -17,21 +17,25 @@ const queryName = entry => "query/" + encodeURIComponent(typeof entry.name == "s
 // The hosts of a connection: connection.host, a host or a list
 const hostsOf = connection => (Array.isArray(connection?.host) ? connection.host : [connection?.host]).filter(host => typeof host == "string" && host)
 
-// The kinds without host (a file, a Google spreadsheet) and those without database (Druid, Pinot, Prometheus, Loki;
-// Exasol and Ignite: the schema, optional; SAP HANA: the tenant, optional)
-const NO_HOST = ["duckdb", "googlesheets"]
-const NO_DATABASE = ["druid", "pinot", "exasol", "ignite", "prometheus", "loki", "hana"]
+// What a kind of database needs (its `needs`, utils/sqlClients.js and its plugin): host and database by default;
+// without host a file or a Google spreadsheet, without database Druid, Pinot, Prometheus, Loki (Exasol and Ignite: the
+// schema, optional; SAP HANA: the tenant, optional). Required when used: sqlClients requires this file.
+function needsOf(kind) {
+    const needs = require("./sqlClients").CLIENTS[kind]?.needs
+    return Array.isArray(needs) ? needs : ["host", "database"]
+}
 
 function sqlOrigin(entry) {
     const connection = connectionOf(entry)
     if (typeof entry?.client != "string")
         return undefined
     const kind = entry.client.toLowerCase()
+    const needs = needsOf(kind)
     const host = typeof connection.host == "string" ? connection.host.replace(/^https?:\/\//i, "").replace(/\/+$/, "") : ""
-    if (!NO_HOST.includes(kind) && !host || !NO_DATABASE.includes(kind) && !connection.database)
+    if (needs.includes("host") && !host || needs.includes("database") && !connection.database)
         return undefined
     const where = typeof entry.table == "string" && entry.table ? entry.table : queryName(entry)
-    const server = NO_HOST.includes(kind) ? "" : `${host}${connection.port ? ":" + connection.port : ""}`
+    const server = needs.includes("host") ? `${host}${connection.port ? ":" + connection.port : ""}` : ""
     return `${kind}://${server}/${connection.database ? connection.database + "/" : ""}${where}`
 }
 

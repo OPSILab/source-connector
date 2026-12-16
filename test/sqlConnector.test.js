@@ -6,6 +6,7 @@ const { load, config } = require("./helpers/env")
 const db = require("./helpers/db")
 const { test, describe, before, after, beforeEach } = require("node:test")
 const assert = require("node:assert/strict")
+const { needs } = require("./helpers/plugins")
 
 const MYSQL_URL = process.env.MYSQL_TEST_URL || "mysql://root:test@127.0.0.1:3307"
 const SOURCE_DB = "qes_sql_source"
@@ -171,7 +172,7 @@ describe("incremental (incrementalColumn)", () => {
     })
 })
 
-describe("MariaDB / MySQL", () => {
+describe("MariaDB / MySQL", needs("mysql"), () => {
     test("the whole table and incremental", async t => {
         if (!mysqlConnection)
             return t.skip(`no MariaDB at ${MYSQL_URL.replace(/\/\/[^@/]*@/, "//***@")} (npm run test:db, or MYSQL_TEST_URL)`)
@@ -194,7 +195,7 @@ describe("MariaDB / MySQL", () => {
     })
 })
 
-describe("ClickHouse", () => {
+describe("ClickHouse", needs("clickhouse"), () => {
     const CLICKHOUSE_URL = process.env.CLICKHOUSE_TEST_URL || "http://default:@127.0.0.1:8124"
     const u = new URL(CLICKHOUSE_URL)
     const connection = { host: u.hostname, port: Number(u.port), user: decodeURIComponent(u.username) || "default", password: decodeURIComponent(u.password), database: "qes_sql_source" }
@@ -305,7 +306,7 @@ describe("configuration and SQL", () => {
         assert.match(sql.checkTable(pgEntry({ startValue: "2026" })).join(), /startValue needs incrementalColumn/)
     })
 
-    test("the SQL of each database: placeholders and pages", () => {
+    test("the SQL of each database: placeholders and pages", needs("mysql", "mssql", "oracle", "clickhouse"), () => {
         const where = ["updated_at IS NOT NULL", "updated_at > ?"]
         assert.equal(sql.selectOf(pgEntry(), { where: ["x > $1"], orderBy: "x", limit: 10, offset: 20 }), "SELECT * FROM public.events WHERE x > $1 ORDER BY x LIMIT 10 OFFSET 20")
         assert.equal(sql.selectOf({ client: "mysql", table: "orders" }, { where, orderBy: "updated_at", limit: 5 }), "SELECT * FROM orders WHERE updated_at IS NOT NULL AND updated_at > ? ORDER BY updated_at LIMIT 5")

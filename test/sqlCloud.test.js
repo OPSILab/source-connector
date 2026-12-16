@@ -6,6 +6,7 @@ const { load } = require("./helpers/env")
 const db = require("./helpers/db")
 const { test, describe, before, after, beforeEach } = require("node:test")
 const assert = require("node:assert/strict")
+const { needs } = require("./helpers/plugins")
 const { Client } = require("pg")
 
 const SOURCE_DB = "qes_sql_cloud"
@@ -93,7 +94,7 @@ beforeEach(async () => {
     calls.length = 0
 })
 
-describe("Snowflake", () => {
+describe("Snowflake", needs("snowflake"), () => {
     test("the account from the host, the options to the driver; the whole table, then incremental (dates bound as ISO text)", async () => {
         const connection = { host: "xy12345.eu-central-1.snowflakecomputing.com", database: "CITY", user: "reader", password: "secret", options: { warehouse: "WH", schema: "PUBLIC", role: "READER" } }
         const entry = { name: "Events", client: "snowflake", connection, table: "city.events", idColumn: "ID", batchSize: 2 }
@@ -116,7 +117,7 @@ describe("Snowflake", () => {
     })
 })
 
-describe("BigQuery", () => {
+describe("BigQuery", needs("bigquery"), () => {
     test("the project from the host, the dataset from the database; TIMESTAMP dates, DATE text, INT64 numbers when exact", async () => {
         const connection = { host: "my-project", database: "city", options: { keyFilename: "/keys/reader.json", location: "EU" } }
         const entry = { name: "Events", client: "bigquery", connection, table: "events", idColumn: "id", incrementalColumn: "at", startValue: new Date("2026-11-02T00:00:00Z"), batchSize: 1 }
@@ -129,7 +130,7 @@ describe("BigQuery", () => {
         assert.ok(stored[0].at instanceof Date)
         assert.equal(stored[1].day, "2026-11-03")
         assert.equal(stored[0].source, "bigquery://my-project/city/events")
-        assert.deepEqual(sqlClients.bigqueryValue({ n: new BigQueryInt("9007199254740993"), list: [new BigQueryInt("1")] }), { n: "9007199254740993", list: [1] })
+        assert.deepEqual(require("../plugins/bigquery").helpers.bigqueryValue({ n: new BigQueryInt("9007199254740993"), list: [new BigQueryInt("1")] }), { n: "9007199254740993", list: [1] })
     })
 
     test("the SQL: backquoted names, LIKE without ESCAPE (backslash); a driver not installed: a clear error", async () => {

@@ -130,6 +130,7 @@ describe("Google Sheets", () => {
 })
 
 test("checkTable: the not SQL tables need a table, no query, no incremental column", () => {
+    assert.equal(sqlClients.originOf({ client: "googlesheets", connection: { database: "1AbC" }, table: "Sheet1" }), "googlesheets:///1AbC/Sheet1")
     assert.deepEqual(sqlClients.checkTable({ client: "googlesheets", connection: { database: "x" }, table: "Sheet1" }), [])
     assert.deepEqual(sqlClients.checkTable({ client: "deltalake", connection: { host: "m", database: "b" }, table: "t", incrementalColumn: "x" }), ["deltalake: no incrementalColumn, the whole table is read at every poll"])
     assert.match(sqlClients.checkTable({ client: "iceberg", connection: { host: "m" }, query: "SELECT 1" }).join(";"), /connection.database is needed.*table is needed.*no query/)
