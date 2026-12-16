@@ -17,8 +17,13 @@
 //   duckdb                 @duckdb/node-api           $1, $2         LIMIT n OFFSET k (a database file, read only)
 //   exasol                 @exasol/exasol-driver-ts   ?              LIMIT n OFFSET k
 //   ignite                 apache-ignite-client       ?              LIMIT n OFFSET k
-// snowflake-sdk, @google-cloud/bigquery, @duckdb/node-api, @exasol/exasol-driver-ts and apache-ignite-client are not
-// installed with the suite: npm install them where those databases are read (DRIVERS below).
+//   vertica                vertica-nodejs             ?              LIMIT n OFFSET k
+//   hana (SAP HANA)        hdb (pure JavaScript)      ?              LIMIT n OFFSET k
+//   db2 (IBM Db2)          ibm_db                     ?              OFFSET k ROWS FETCH NEXT n ROWS ONLY (Db2 11.1 and later)
+//   influxdb (InfluxDB 3)  - (its SQL API over HTTP)  $p1, $p2       LIMIT n OFFSET k
+// snowflake-sdk, @google-cloud/bigquery, @duckdb/node-api, @exasol/exasol-driver-ts, apache-ignite-client,
+// vertica-nodejs, hdb and ibm_db are not installed with the suite: npm install them where those databases are read
+// (DRIVERS below).
 //
 // Not SQL (utils/tableSources.js): googlesheets (a sheet of a Google spreadsheet), deltalake, iceberg, hudi (the tables
 // of those formats on MinIO / S3) and hive (the partitioned folders of Parquet files); prometheus and loki (the series
@@ -40,6 +45,11 @@
 // SingleStore: as MySQL (port 3306; its cloud wants ssl). Prometheus / Loki: host the server (or its whole address),
 // port 9090 / 3100, no database; user / password basic auth, token a bearer token, tenant the X-Scope-OrgID header;
 // incremental: true (instead of incrementalColumn) reads only the new points / lines.
+// Vertica: port 5433; ssl: true (tls_mode require) or the tls_mode ("verify-full"...). SAP HANA: host, port (30015 by
+// default; HANA Cloud 443 with ssl), database the tenant (optional, with the port of the system database), tables as
+// SCHEMA.TABLE; ssl: true (useTLS) or TLS options (ca...). Db2: host, port 50000, database; ssl: Security=SSL;
+// options: more keywords of its connection string ({ CurrentSchema: "APP" }). InfluxDB 3: host (port 8181, ssl
+// https), database the database, token (Bearer); its time column read as a date.
 // database: the database (Oracle: the service name); ssl: true / an object of TLS options (SQL Server: encrypt, by
 // default true; ClickHouse: https, port 8443 instead of 8123); options: anything else, given to the driver as it is
 // (pg / mysql2 options, tedious `options`, oracledb getConnection attributes, @clickhouse/client options).
@@ -67,6 +77,11 @@ const CLIENTS = {
     duckdb: { driver: "@duckdb/node-api", open: openDuckdb, placeholder: i => "$" + i, page: offsetLimit, quote: doubleQuoted, text: c => `CAST(${c} AS VARCHAR)`, needs: ["database"] },
     exasol: { driver: "@exasol/exasol-driver-ts", open: openExasol, placeholder: () => "?", page: offsetLimit, defaultPort: 8563, quote: doubleQuoted, text: c => `CAST(${c} AS VARCHAR(2000000))`, needs: ["host"] },
     ignite: { driver: "apache-ignite-client", open: openIgnite, placeholder: () => "?", page: offsetLimit, defaultPort: 10800, quote: doubleQuoted, text: c => `CAST(${c} AS VARCHAR)`, needs: ["host"] },
+    vertica: { driver: "vertica-nodejs", open: openVertica, placeholder: () => "?", page: offsetLimit, defaultPort: 5433, quote: doubleQuoted, text: c => `CAST(${c} AS VARCHAR(65000))` },
+    hana: { driver: "hdb", open: openHana, placeholder: () => "?", page: offsetLimit, defaultPort: 30015, quote: doubleQuoted, text: c => `CAST(${c} AS NVARCHAR(5000))`, needs: ["host"] },
+    db2: { driver: "ibm_db", open: openDb2, placeholder: () => "?", page: offsetFetch, defaultPort: 50000, quote: doubleQuoted, text: c => `CAST(${c} AS VARCHAR(32000))` },
+    // its API takes named params only ($p1...), in the WHERE (the only place they are used here)
+    influxdb: { open: openInflux, placeholder: i => "$p" + i, page: offsetLimit, defaultPort: 8181, quote: doubleQuoted, text: c => `CAST(${c} AS VARCHAR)` },
     // not SQL: utils/tableSources.js
     googlesheets: { open: (connection, kind) => tableSources().open(kind, connection, driver), rows: true, needs: ["database"] },
     deltalake: { driver: "minio", open: (connection, kind) => tableSources().open(kind, connection, driver), rows: true, needs: ["host", "database"] },
@@ -78,7 +93,10 @@ const CLIENTS = {
     loki: { open: (connection, kind) => tableSources().open(kind, connection, driver), rows: true, series: true, defaultPort: 3100, needs: ["host"] }
 }
 // the packages of the clients not installed with the suite (setup/lib/drivers.js installs them from the wizard)
-const DRIVERS = { snowflake: "snowflake-sdk", bigquery: "@google-cloud/bigquery", duckdb: "@duckdb/node-api", exasol: "@exasol/exasol-driver-ts", ignite: "apache-ignite-client" }
+const DRIVERS = {
+    snowflake: "snowflake-sdk", bigquery: "@google-cloud/bigquery", duckdb: "@duckdb/node-api", exasol: "@exasol/exasol-driver-ts", ignite: "apache-ignite-client",
+    vertica: "vertica-nodejs", hana: "hdb", db2: "ibm_db"
+}
 const tableSources = () => require("./tableSources")
 
 function offsetLimit(limit, offset) {
@@ -568,6 +586,132 @@ async function openIgnite(connection, kind) {
 // The origin of the rows of a table (the `source` of its documents): utils/sourceOrigins.js
 const { sqlOrigin: originOf } = require("./sourceOrigins")
 
+// ---- Vertica (vertica-nodejs, its own fork of pg)
+
+async function openVertica(connection, kind) {
+    const { Client } = driver("vertica-nodejs")
+    const { host, port, database, user, password, ssl, options } = connection
+    const client = new Client({
+        host, port: port || CLIENTS[kind].defaultPort, database, user, password,
+        ...(ssl ? { tls_mode: ssl === true ? "require" : String(ssl) } : {}), ...(options || {})
+    })
+    await client.connect()
+    return {
+        async query(sql, params = []) {
+            return (await client.query(sql, params)).rows.map(row => ({ ...row }))
+        },
+        async columns(sql) {
+            return (await client.query(sql)).fields.map(field => field.name)
+        },
+        close: () => client.end()
+    }
+}
+
+// ---- SAP HANA (hdb, pure JavaScript, callbacks)
+
+async function openHana(connection, kind) {
+    const hdb = driver("hdb")
+    const { host, port, database, user, password, ssl, options } = connection
+    const client = hdb.createClient({
+        host, port: port || CLIENTS[kind].defaultPort, user, password, ...(database ? { databaseName: database } : {}),
+        ...(ssl ? { useTLS: true, ...(typeof ssl == "object" ? ssl : {}) } : {}), ...(options || {})
+    })
+    const call = (fn, ...args) => new Promise((resolve, reject) => fn(...args, (error, result) => error ? reject(error) : resolve(result)))
+    await call(client.connect.bind(client))
+    // a prepared statement: its rows (objects by column name) and the names of its columns
+    async function run(sql, params) {
+        const statement = await call(client.prepare.bind(client), sql)
+        try {
+            const rows = await call(statement.exec.bind(statement), params)
+            return { rows: rows || [], names: (statement.resultSetMetadata || []).map(column => column.columnDisplayName) }
+        }
+        finally {
+            await call(statement.drop.bind(statement)).catch(() => { })
+        }
+    }
+    return {
+        async query(sql, params = []) {
+            return (await run(sql, params)).rows.map(row => ({ ...row }))
+        },
+        async columns(sql) {
+            return (await run(sql, [])).names
+        },
+        close: () => client.end()
+    }
+}
+
+// ---- IBM Db2 (ibm_db: its CLI driver, downloaded when it is installed)
+
+// A value of the connection string of Db2: in braces when it has ; { }
+const db2Value = value => /[;{}]/.test(String(value)) ? "{" + String(value).replace(/}/g, "}}") + "}" : String(value)
+
+function db2ConnectionString(connection, kind) {
+    const { host, port, database, user, password, ssl, options } = connection
+    const keys = {
+        DATABASE: database, HOSTNAME: host, PORT: port || CLIENTS[kind].defaultPort, PROTOCOL: "TCPIP", UID: user, PWD: password,
+        ...(ssl ? { Security: "SSL" } : {}), ...(options || {})
+    }
+    return Object.entries(keys).filter(([, value]) => value !== undefined && value !== null && value !== "").map(([key, value]) => `${key}=${db2Value(value)};`).join("")
+}
+
+async function openDb2(connection, kind) {
+    const ibmdb = driver("ibm_db")
+    const conn = await ibmdb.open(db2ConnectionString(connection, kind))
+    return {
+        async query(sql, params = []) {
+            return (await conn.query(sql, params)).map(row => ({ ...row }))
+        },
+        async columns(sql) {
+            const [result] = await conn.queryResult(sql, [])
+            try {
+                return result.getColumnNamesSync()
+            }
+            finally {
+                result.closeSync()
+            }
+        },
+        close: () => conn.close()
+    }
+}
+
+// ---- InfluxDB 3 (its SQL API over HTTP: /api/v3/query_sql, rows as JSON lines)
+
+// The ISO text of its timestamps (UTC, no zone, to the nanosecond) as dates
+const influxTime = value => typeof value == "string" && /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?$/.test(value) ? new Date(value.slice(0, 23) + "Z") : value
+
+async function openInflux(connection, kind) {
+    const httpClient = require("./httpClient")
+    const url = httpBase(connection, kind) + "/api/v3/query_sql"
+    const headers = { ...(connection.token ? { Authorization: "Bearer " + connection.token } : {}), ...(connection.options?.headers || {}) }
+    async function run(sql, params) {
+        const named = Object.fromEntries(params.map((value, i) => ["p" + (i + 1), value instanceof Date ? value.toISOString() : value]))
+        let text
+        try {
+            text = (await httpClient.post(url, { db: connection.database, q: sql, format: "jsonl", ...(params.length ? { params: named } : {}) },
+                { headers, responseType: "text" })).data
+        }
+        catch (error) {
+            const data = error.response?.data
+            throw new Error(`InfluxDB: ${typeof data == "string" && data.trim() ? data.trim().slice(0, 300) : error.message}`)
+        }
+        return String(text || "").split("\n").filter(line => line.trim()).map(line => {
+            const row = JSON.parse(line)
+            if ("time" in row)
+                row.time = influxTime(row.time)
+            return row
+        })
+    }
+    return {
+        query: (sql, params = []) => run(sql, params),
+        async columns(sql) {
+            // no names without rows (and a null is left out of its row): those of the first 100 rows of the same SELECT
+            const rows = await run(sql.replace(/ WHERE 1 = 0$/, " LIMIT 100"), [])
+            return [...new Set(rows.flatMap(row => Object.keys(row)))]
+        },
+        close: async () => { }
+    }
+}
+
 // ---- a table of sqlConnectorConfig.tables
 
 const IDENTIFIER = /^[A-Za-z_][A-Za-z0-9_$#]*(\.[A-Za-z_][A-Za-z0-9_$#]*){0,2}$/
@@ -678,4 +822,4 @@ async function open(kind, connection) {
     return client.open(connection || {}, String(kind).toLowerCase())
 }
 
-module.exports = { CLIENTS, DRIVERS, clientOf, inlineParams, literal, originOf, open, clickhouseType, clickhouseValue, bigqueryValue, setDriver: (name, module) => { if (module) drivers[name] = module; else delete drivers[name] }, checkTable, selectOf, columnsSelect, searchSelect, columnValue }
+module.exports = { CLIENTS, DRIVERS, clientOf, inlineParams, literal, db2ConnectionString, influxTime, originOf, open, clickhouseType, clickhouseValue, bigqueryValue, setDriver: (name, module) => { if (module) drivers[name] = module; else delete drivers[name] }, checkTable, selectOf, columnsSelect, searchSelect, columnValue }

@@ -295,7 +295,7 @@ describe("Prometheus incremental (a fake API: a point every step of the time ask
 describe("configuration and SQL", () => {
     test("checkTable: client, connection, table or query (one SELECT, named), plain names", () => {
         assert.deepEqual(sql.checkTable(pgEntry()), [])
-        assert.match(sql.checkTable(pgEntry({ client: "db2" })).join(), /client must be one of/)
+        assert.match(sql.checkTable(pgEntry({ client: "access" })).join(), /client must be one of/)
         assert.match(sql.checkTable(pgEntry({ table: "events; DROP TABLE x" })).join(), /table must be a name/)
         assert.match(sql.checkTable(pgEntry({ table: undefined })).join(), /one of table or query/)
         assert.match(sql.checkTable(pgEntry({ table: undefined, query: "DELETE FROM events" })).join(), /one SELECT/)

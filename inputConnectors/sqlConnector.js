@@ -1,15 +1,15 @@
 // The sqlConnector: the rows of tables (or queries) of external databases, read every sqlConnectorConfig.pollInterval
 // ms into the "sql" collection (config.collections.sql), each row a document. Enabled by sourceConnectors.sqlConnector.
 // The databases (utils/sqlClients.js): PostgreSQL, Redshift, MySQL, MariaDB, SQL Server, Oracle, ClickHouse, Snowflake,
-// BigQuery, Druid, Pinot, DuckDB, Exasol, Ignite, SingleStore; and tables that are not SQL (utils/tableSources.js): Google
+// BigQuery, Druid, Pinot, DuckDB, Exasol, Ignite, SingleStore, Vertica, SAP HANA, IBM Db2, InfluxDB 3; and tables that are not SQL (utils/tableSources.js): Google
 // Sheets, Delta Lake, Iceberg, Hudi and Hive folders on MinIO / S3 (the whole table at every poll); Prometheus and Loki
 // (a PromQL / LogQL query over the last range of time, read again at every poll: see below).
 //
 //   sqlConnectorConfig.tables: [{
 //     name: "Events",                          // for the log
 //     client: "postgres",                      // postgres | redshift | mysql | mariadb | singlestore | mssql | oracle | clickhouse | snowflake
-//                                              // | bigquery | druid | pinot | duckdb | exasol | ignite | googlesheets | deltalake | iceberg | hudi
-//                                              // | hive | prometheus | loki
+//                                              // | bigquery | druid | pinot | duckdb | exasol | ignite | vertica | hana | db2 | influxdb
+//                                              // | googlesheets | deltalake | iceberg | hudi | hive | prometheus | loki
 //     connection: { host, port, database, user, password, ssl, options },
 //     table: "public.events",                  // or query: "SELECT ... FROM ... WHERE ..." (without ORDER BY)
 //     idColumn: "id",                          // optional: the sourceId of the documents

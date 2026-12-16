@@ -18,9 +18,9 @@ const queryName = entry => "query/" + encodeURIComponent(typeof entry.name == "s
 const hostsOf = connection => (Array.isArray(connection?.host) ? connection.host : [connection?.host]).filter(host => typeof host == "string" && host)
 
 // The kinds without host (a file, a Google spreadsheet) and those without database (Druid, Pinot, Prometheus, Loki;
-// Exasol and Ignite: the schema, optional)
+// Exasol and Ignite: the schema, optional; SAP HANA: the tenant, optional)
 const NO_HOST = ["duckdb", "googlesheets"]
-const NO_DATABASE = ["druid", "pinot", "exasol", "ignite", "prometheus", "loki"]
+const NO_DATABASE = ["druid", "pinot", "exasol", "ignite", "prometheus", "loki", "hana"]
 
 function sqlOrigin(entry) {
     const connection = connectionOf(entry)
