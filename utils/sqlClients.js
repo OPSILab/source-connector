@@ -6,6 +6,7 @@
 //   client                 driver     placeholders   a page of rows
 //   postgres, redshift     pg         $1, $2         LIMIT n OFFSET k
 //   mysql, mariadb         mysql2     ?              LIMIT n OFFSET k
+//   singlestore            mysql2     ?              LIMIT n OFFSET k (its MySQL protocol)
 //   mssql (SQL Server)     tedious    @p1, @p2       OFFSET k ROWS FETCH NEXT n ROWS ONLY (needs an ORDER BY)
 //   oracle                 oracledb   :1, :2         OFFSET k ROWS FETCH NEXT n ROWS ONLY (12c and later), thin mode
 //   clickhouse             @clickhouse/client (HTTP)  {p1:<type>}   LIMIT n OFFSET k
@@ -20,8 +21,10 @@
 // installed with the suite: npm install them where those databases are read (DRIVERS below).
 //
 // Not SQL (utils/tableSources.js): googlesheets (a sheet of a Google spreadsheet), deltalake, iceberg, hudi (the tables
-// of those formats on MinIO / S3) and hive (the partitioned folders of Parquet files). Their adapters have pages(entry, size) instead of query(): the rows of the table, page
-// by page (no query, no incremental column); the Simple search reads them and compares the values here.
+// of those formats on MinIO / S3) and hive (the partitioned folders of Parquet files); prometheus and loki (the series
+// or the log lines of a PromQL / LogQL query over the last range of time: query, range, step, limit; no table).
+// Their adapters have pages(entry, size) instead of query(): the rows of the table, page by page (no SQL, no
+// incremental column); the Simple search reads them and compares the values here.
 //
 // The connection of every kind is written the same way in the config:
 //   { host, port, database, user, password, ssl, options }
@@ -34,6 +37,8 @@
 // e.g. exa1..3:8563), port 8563, database the schema (optional), options of the driver (e.g. validateServerCertificate).
 // Ignite: host (port 10800), database the schema (default PUBLIC), options.cache the name of a cache the queries are
 // sent through (any existing one, e.g. SQL_PUBLIC_CITY for the table PUBLIC.CITY; default: the one of the table).
+// SingleStore: as MySQL (port 3306; its cloud wants ssl). Prometheus / Loki: host the server (or its whole address),
+// port 9090 / 3100, no database; user / password basic auth, token a bearer token, tenant the X-Scope-OrgID header.
 // database: the database (Oracle: the service name); ssl: true / an object of TLS options (SQL Server: encrypt, by
 // default true; ClickHouse: https, port 8443 instead of 8123); options: anything else, given to the driver as it is
 // (pg / mysql2 options, tedious `options`, oracledb getConnection attributes, @clickhouse/client options).
@@ -49,6 +54,7 @@ const CLIENTS = {
     redshift: { driver: "pg", open: openPg, placeholder: i => "$" + i, page: offsetLimit, defaultPort: 5439, quote: doubleQuoted, text: c => `CAST(${c} AS VARCHAR(65535))` },
     mysql: { driver: "mysql2", open: openMysql, placeholder: () => "?", page: offsetLimit, defaultPort: 3306, quote: n => "`" + String(n).replace(/`/g, "``") + "`", text: c => `CAST(${c} AS CHAR)` },
     mariadb: { driver: "mysql2", open: openMysql, placeholder: () => "?", page: offsetLimit, defaultPort: 3306, quote: n => "`" + String(n).replace(/`/g, "``") + "`", text: c => `CAST(${c} AS CHAR)` },
+    singlestore: { driver: "mysql2", open: openMysql, placeholder: () => "?", page: offsetLimit, defaultPort: 3306, quote: n => "`" + String(n).replace(/`/g, "``") + "`", text: c => `CAST(${c} AS CHAR)` },
     mssql: { driver: "tedious", open: openMssql, placeholder: i => "@p" + i, page: offsetFetch, orderRequired: true, defaultPort: 1433, quote: n => "[" + String(n).replace(/]/g, "]]") + "]", text: c => `CAST(${c} AS NVARCHAR(MAX))` },
     oracle: { driver: "oracledb", open: openOracle, placeholder: i => ":" + i, page: offsetFetch, defaultPort: 1521, quote: doubleQuoted, text: c => `TO_CHAR(${c})` },
     // the type of each param is written by query(), from its value
@@ -65,7 +71,10 @@ const CLIENTS = {
     deltalake: { driver: "minio", open: (connection, kind) => tableSources().open(kind, connection, driver), rows: true, needs: ["host", "database"] },
     iceberg: { driver: "minio", open: (connection, kind) => tableSources().open(kind, connection, driver), rows: true, needs: ["host", "database"] },
     hive: { driver: "minio", open: (connection, kind) => tableSources().open(kind, connection, driver), rows: true, needs: ["host", "database"] },
-    hudi: { driver: "minio", open: (connection, kind) => tableSources().open(kind, connection, driver), rows: true, needs: ["host", "database"] }
+    hudi: { driver: "minio", open: (connection, kind) => tableSources().open(kind, connection, driver), rows: true, needs: ["host", "database"] },
+    // a query over the last range of time (series: query and name, no table)
+    prometheus: { open: (connection, kind) => tableSources().open(kind, connection, driver), rows: true, series: true, defaultPort: 9090, needs: ["host"] },
+    loki: { open: (connection, kind) => tableSources().open(kind, connection, driver), rows: true, series: true, defaultPort: 3100, needs: ["host"] }
 }
 // the packages of the clients not installed with the suite (setup/lib/drivers.js installs them from the wizard)
 const DRIVERS = { snowflake: "snowflake-sdk", bigquery: "@google-cloud/bigquery", duckdb: "@duckdb/node-api", exasol: "@exasol/exasol-driver-ts", ignite: "apache-ignite-client" }
@@ -119,7 +128,7 @@ async function openPg(connection, kind) {
     }
 }
 
-// ---- MySQL, MariaDB (mysql2)
+// ---- MySQL, MariaDB, SingleStore (mysql2)
 
 async function openMysql(connection, kind) {
     const mysql = driver("mysql2/promise")
@@ -581,6 +590,24 @@ function checkTable(entry) {
         errors.push("connection.host is needed")
     if (needs.includes("database") && !connection.database)
         errors.push(`connection.database is needed${entry.client == "googlesheets" ? " (the id of the spreadsheet)" : entry.client == "duckdb" ? " (the database file)" : client?.rows ? " (the bucket)" : ""}`)
+    if (client?.series) {
+        // Prometheus, Loki: a query over the last range of time, read again at every poll
+        const language = entry.client == "loki" ? "LogQL" : "PromQL"
+        if (!(typeof entry.query == "string" && entry.query.trim()))
+            errors.push(`query is needed (${language})`)
+        if (!(typeof entry.name == "string" && entry.name))
+            errors.push("a query needs a name (it is part of the source of its rows)")
+        if (entry.table)
+            errors.push(`${entry.client}: no table, only query (${language})`)
+        if (entry.incrementalColumn)
+            errors.push(`${entry.client}: no incrementalColumn, the last range is read at every poll`)
+        for (const key of ["range", "step"])
+            if (entry[key] !== undefined && !(tableSources().seconds(entry[key]) > 0))
+                errors.push(`${key} must be a duration (e.g. 1h, 15m, 30s): ${JSON.stringify(entry[key])}`)
+        if (entry.limit !== undefined && !(Number.isInteger(entry.limit) && entry.limit > 0))
+            errors.push(`limit must be a positive integer: ${JSON.stringify(entry.limit)}`)
+        return errors
+    }
     if (client?.rows) {
         // not SQL: the whole table, read again at every poll
         if (!(typeof entry.table == "string" && entry.table.trim()))

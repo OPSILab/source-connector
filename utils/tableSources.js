@@ -1,5 +1,6 @@
 // The tables of the sqlConnector that are not SQL (utils/sqlClients.js: client googlesheets, deltalake, iceberg, hudi,
-// hive): their rows read page by page, the whole table at every poll. The same file is in the Source-Connector (the copy of the
+// hive, prometheus, loki): their rows read page by page, the whole table (Prometheus, Loki: the last range of time) at
+// every poll. The same file is in the Source-Connector (the copy of the
 // rows) and the Query-Engine (the Simple search reads them live).
 //
 //   googlesheets  a sheet of a Google spreadsheet (Google Sheets API v4): connection.database the id of the spreadsheet
@@ -22,6 +23,21 @@
 //                 deltalake; table the folder with .hoodie. The base file of the latest completed commit of each file
 //                 group, the groups replaced (clustering, insert overwrite) left out; timeline of every table version
 //                 (.hoodie/ and .hoodie/timeline/, metadata as JSON or Avro). The _hoodie_* columns are kept.
+//   prometheus    the series of a PromQL query (entry.query) over the last entry.range (default 1h, up to now), one
+//                 point every entry.step (default range / 1000, at least 15s: under the 11000 points of a series),
+//                 through its HTTP API (/api/v1/query_range; Thanos, Mimir, VictoriaMetrics have the same). A row per
+//                 point: the labels of the series (__name__ too), timestamp (a date), value (a number; NaN and +Inf /
+//                 -Inf as text), or histogram for a native histogram.
+//   loki          the lines of a LogQL query (entry.query) over the last entry.range (default 1h), oldest first, read
+//                 in requests of entry.limit lines (default the page size; Loki allows 5000 by default,
+//                 max_entries_limit_per_query) through /loki/api/v1/query_range: a row per line with the labels of
+//                 its stream, timestamp (a date), timestampNs (the nanoseconds, text) and line (metadata: its
+//                 structured metadata, when Loki sends it apart). A metric query (rate(...), count_over_time...): its
+//                 series, as Prometheus (entry.step).
+//                 Both: connection.host the server (port 9090 / 3100 by default, ssl: https) or its whole address with
+//                 a path (https://monitor.example.org/prometheus); user / password: basic auth; token: a bearer token;
+//                 tenant: the X-Scope-OrgID header (Loki, Mimir, Cortex with more tenants); options.headers: others.
+//                 A label named as one of those columns is kept as label_<name>.
 //
 // open(kind, connection, driver) -> { pages(entry, size): async generator of arrays of rows (plain objects), close() }
 
@@ -563,6 +579,156 @@ function openHudi(connection, driver) {
     }
 }
 
+// ---- Prometheus, Loki (their HTTP APIs: query_range over the last entry.range)
+
+const UNITS = { ms: 0.001, s: 1, m: 60, h: 3600, d: 86400, w: 604800, y: 31536000 }
+// A duration in seconds: a number (of seconds) or a text as Prometheus writes it (30s, 5m, 1h, 7d, 1h30m); `fallback`
+// when absent, NaN when it is not a duration
+function seconds(value, fallback) {
+    if (value === undefined || value === null || value === "")
+        return fallback
+    if (typeof value == "number")
+        return value > 0 && Number.isFinite(value) ? value : NaN
+    const text = String(value).trim()
+    const parts = text.match(/\d+(?:\.\d+)?(?:ms|s|m|h|d|w|y)?/g)
+    if (!parts || parts.join("") !== text)
+        return NaN
+    const total = parts.reduce((sum, part) => {
+        const [, number, unit] = part.match(/^(\d+(?:\.\d+)?)(ms|s|m|h|d|w|y)?$/)
+        return sum + Number(number) * UNITS[unit || "s"]
+    }, 0)
+    return total > 0 ? total : NaN
+}
+
+// The address of the server: connection.host a host (with port and ssl) or a whole address (with a path)
+function serverUrl(connection, defaultPort) {
+    const host = String(connection.host || "")
+    if (/^https?:\/\//i.test(host))
+        return host.replace(/\/+$/, "")
+    return `${connection.ssl ? "https" : "http"}://${host}:${connection.port || defaultPort}`
+}
+
+function serverHeaders(connection) {
+    const headers = {}
+    if (connection.user)
+        headers.Authorization = "Basic " + Buffer.from(`${connection.user}:${connection.password || ""}`).toString("base64")
+    if (connection.token)
+        headers.Authorization = "Bearer " + connection.token
+    if (connection.tenant)
+        headers["X-Scope-OrgID"] = String(connection.tenant)
+    return { ...headers, ...(connection.options?.headers || {}) }
+}
+
+// A request to the API of Prometheus / Loki -> its data; its own error message when it answers with an error
+async function seriesRequest(name, method, url, params, connection) {
+    const httpClient = require("./httpClient")
+    const config = { headers: serverHeaders(connection), ...(connection.options?.timeout ? { timeout: connection.options.timeout } : {}) }
+    let answer
+    try {
+        answer = method == "post"
+            ? (await httpClient.post(url, new URLSearchParams(Object.entries(params).map(([k, v]) => [k, String(v)])), config)).data
+            : (await httpClient.get(url, { ...config, params })).data
+    }
+    catch (error) {
+        const data = error.response?.data
+        const message = typeof data == "object" && data ? data.error : typeof data == "string" ? data.trim().slice(0, 300) : ""
+        throw new Error(`${name}: ${message || error.message}`)
+    }
+    if (!answer || typeof answer != "object" || answer.status !== "success")
+        throw new Error(`${name}: ${answer?.error || "not an answer of its API"}`)
+    return answer.data || {}
+}
+
+const SERIES_COLUMNS = ["timestamp", "timestampNs", "value", "histogram", "line", "metadata"]
+// The labels of a series or a stream as columns (a label named as a column of the row: label_<name>)
+const labelColumns = labels => Object.fromEntries(Object.entries(labels || {}).map(([k, v]) => [SERIES_COLUMNS.includes(k) ? "label_" + k : k, v]))
+const pointValue = value => {
+    const number = Number(value)
+    return Number.isFinite(number) ? number : String(value)
+}
+const nanosDate = ns => new Date(Number(BigInt(ns) / 1000000n))
+
+// The rows of a query_range answer: matrix (Prometheus, the metric queries of Loki), vector, scalar, streams (Loki)
+function seriesRows(data) {
+    const result = Array.isArray(data?.result) ? data.result : []
+    switch (data?.resultType) {
+        case "matrix":
+            return result.flatMap(series => [
+                ...(series.values || []).map(([time, value]) => ({ ...labelColumns(series.metric), timestamp: new Date(time * 1000), value: pointValue(value) })),
+                ...(series.histograms || []).map(([time, histogram]) => ({ ...labelColumns(series.metric), timestamp: new Date(time * 1000), histogram }))
+            ])
+        case "vector":
+            return result.map(series => series.histogram
+                ? { ...labelColumns(series.metric), timestamp: new Date(series.histogram[0] * 1000), histogram: series.histogram[1] }
+                : { ...labelColumns(series.metric), timestamp: new Date(series.value[0] * 1000), value: pointValue(series.value[1]) })
+        case "scalar": case "string":
+            return Array.isArray(data.result) && data.result.length == 2 ? [{ timestamp: new Date(data.result[0] * 1000), value: pointValue(data.result[1]) }] : []
+        case "streams":
+            return result.flatMap(stream => (stream.values || []).map(([ns, line, metadata]) => ({
+                ...labelColumns(stream.stream), timestamp: nanosDate(ns), timestampNs: String(ns), line,
+                ...(metadata && typeof metadata == "object" && Object.keys(metadata).length ? { metadata } : {})
+            })))
+    }
+    return []
+}
+
+function openPrometheus(connection) {
+    const base = serverUrl(connection, 9090)
+    return {
+        async *pages(entry, size) {
+            const end = Date.now() / 1000
+            const range = seconds(entry.range, 3600)
+            const step = seconds(entry.step, Math.max(15, Math.ceil(range / 1000)))
+            const data = await seriesRequest("Prometheus", "post", base + "/api/v1/query_range",
+                { query: entry.query, start: (end - range).toFixed(3), end: end.toFixed(3), step }, connection)
+            yield* inPages([seriesRows(data)], size)
+        },
+        close: async () => { }
+    }
+}
+
+function openLoki(connection) {
+    const base = serverUrl(connection, 3100)
+    return {
+        async *pages(entry, size) {
+            const end = BigInt(Date.now()) * 1000000n
+            let start = end - BigInt(Math.round(seconds(entry.range, 3600) * 1e9))
+            const limit = Number.isInteger(entry.limit) && entry.limit > 0 ? entry.limit : size
+            const step = entry.step !== undefined ? seconds(entry.step) : undefined
+            // the lines of the last nanosecond of a request, asked again from that nanosecond (more lines may have it)
+            let seen = new Set()
+            for (; ;) {
+                const data = await seriesRequest("Loki", "get", base + "/loki/api/v1/query_range", {
+                    query: entry.query, start: start.toString(), end: end.toString(), limit, direction: "forward", ...(step ? { step } : {})
+                }, connection)
+                if (data.resultType != "streams") {
+                    // a metric query: its series, at once
+                    yield* inPages([seriesRows(data)], size)
+                    return
+                }
+                const rows = seriesRows(data).sort((a, b) => (BigInt(a.timestampNs) > BigInt(b.timestampNs)) - (BigInt(a.timestampNs) < BigInt(b.timestampNs)))
+                const key = row => JSON.stringify(row)
+                const fresh = rows.filter(row => !seen.has(key(row)))
+                if (fresh.length)
+                    yield* inPages([fresh], size)
+                if (rows.length < limit)
+                    return
+                const last = BigInt(rows[rows.length - 1].timestampNs)
+                if (!fresh.length || BigInt(rows[0].timestampNs) === last) {
+                    // a whole request of the same nanosecond: on to the next one
+                    start = last + 1n
+                    seen = new Set()
+                }
+                else {
+                    start = last
+                    seen = new Set(rows.filter(row => BigInt(row.timestampNs) === last).map(key))
+                }
+            }
+        },
+        close: async () => { }
+    }
+}
+
 // ---- the adapters
 
 function open(kind, connection, driver) {
@@ -572,6 +738,8 @@ function open(kind, connection, driver) {
         case "iceberg": return openIceberg(connection || {}, driver)
         case "hive": return openHive(connection || {}, driver)
         case "hudi": return openHudi(connection || {}, driver)
+        case "prometheus": return openPrometheus(connection || {})
+        case "loki": return openLoki(connection || {})
     }
     throw new Error(`not a table source: ${kind}`)
 }
@@ -589,4 +757,4 @@ async function readRows(session, entry, max, size = 1000) {
     return { rows, truncated: false }
 }
 
-module.exports = { open, readRows, sheetRows, columnLetters, deltaFiles, icebergFiles, hiveFiles, hudiFiles, avroRecords, objectStore }
+module.exports = { open, readRows, seconds, seriesRows, sheetRows, columnLetters, deltaFiles, icebergFiles, hiveFiles, hudiFiles, avroRecords, objectStore }

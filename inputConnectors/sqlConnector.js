@@ -1,13 +1,15 @@
 // The sqlConnector: the rows of tables (or queries) of external databases, read every sqlConnectorConfig.pollInterval
 // ms into the "sql" collection (config.collections.sql), each row a document. Enabled by sourceConnectors.sqlConnector.
 // The databases (utils/sqlClients.js): PostgreSQL, Redshift, MySQL, MariaDB, SQL Server, Oracle, ClickHouse, Snowflake,
-// BigQuery, Druid, Pinot, DuckDB, Exasol, Ignite; and tables that are not SQL (utils/tableSources.js): Google Sheets,
-// Delta Lake, Iceberg, Hudi and Hive folders on MinIO / S3 (the whole table at every poll).
+// BigQuery, Druid, Pinot, DuckDB, Exasol, Ignite, SingleStore; and tables that are not SQL (utils/tableSources.js): Google
+// Sheets, Delta Lake, Iceberg, Hudi and Hive folders on MinIO / S3 (the whole table at every poll); Prometheus and Loki
+// (a PromQL / LogQL query over the last range of time, read again at every poll: see below).
 //
 //   sqlConnectorConfig.tables: [{
 //     name: "Events",                          // for the log
-//     client: "postgres",                      // postgres | redshift | mysql | mariadb | mssql | oracle | clickhouse | snowflake | bigquery
-//                                              // | druid | pinot | duckdb | exasol | ignite | googlesheets | deltalake | iceberg | hudi | hive
+//     client: "postgres",                      // postgres | redshift | mysql | mariadb | singlestore | mssql | oracle | clickhouse | snowflake
+//                                              // | bigquery | druid | pinot | duckdb | exasol | ignite | googlesheets | deltalake | iceberg | hudi
+//                                              // | hive | prometheus | loki
 //     connection: { host, port, database, user, password, ssl, options },
 //     table: "public.events",                  // or query: "SELECT ... FROM ... WHERE ..." (without ORDER BY)
 //     idColumn: "id",                          // optional: the sourceId of the documents
@@ -20,6 +22,11 @@
 // never the credentials: postgres://db.example:5432/city/public.events, or .../query/<name>), `sourceId` (the
 // idColumn), `datePolled`. A column named source / sourceId / datePolled is kept as <name>_original. Binary values are
 // stored as base64 text, big integers as numbers when exact, else as text.
+//
+// Prometheus / Loki: { name, client: "prometheus", connection: { host }, query: "rate(http_requests_total[5m])",
+// range: "1h", step: "1m" } (Loki: query LogQL, limit the lines per request): every poll reads the last range (up to
+// now) and replaces what was stored for it, a row per point (labels, timestamp, value) or per log line (labels,
+// timestamp, timestampNs, line); no incrementalColumn.
 //
 // Without incrementalColumn every poll reads the whole table and replaces what was stored for it.
 // With incrementalColumn the rows are read in its order, from the last value read (kept in the incrementalstate
@@ -91,7 +98,7 @@ async function readAll(session, entry, origin) {
     const datePolled = new Date()
     async function* pages() {
         if (sqlClients.clientOf(entry.client).rows) {
-            // not SQL (Google Sheets, Delta Lake, Iceberg, Hudi, Hive: utils/tableSources.js): its pages of rows
+            // not SQL (Google Sheets, Delta Lake, Iceberg, Hudi, Hive, Prometheus, Loki: utils/tableSources.js): its pages of rows
             for await (const rows of session.pages(entry, batch))
                 yield rows.map(row => toDocument(row, entry, origin, datePolled))
             return

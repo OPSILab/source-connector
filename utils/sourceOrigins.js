@@ -17,10 +17,10 @@ const queryName = entry => "query/" + encodeURIComponent(typeof entry.name == "s
 // The hosts of a connection: connection.host, a host or a list
 const hostsOf = connection => (Array.isArray(connection?.host) ? connection.host : [connection?.host]).filter(host => typeof host == "string" && host)
 
-// The kinds without host (a file, a Google spreadsheet) and those without database (Druid, Pinot; Exasol and Ignite:
-// the schema, optional)
+// The kinds without host (a file, a Google spreadsheet) and those without database (Druid, Pinot, Prometheus, Loki;
+// Exasol and Ignite: the schema, optional)
 const NO_HOST = ["duckdb", "googlesheets"]
-const NO_DATABASE = ["druid", "pinot", "exasol", "ignite"]
+const NO_DATABASE = ["druid", "pinot", "exasol", "ignite", "prometheus", "loki"]
 
 function sqlOrigin(entry) {
     const connection = connectionOf(entry)
