@@ -315,7 +315,7 @@ describe("Orion notifications with authentication enabled", () => {
         // the configuration that can be shown: open too
         const res = await fetch(`${baseUrl}/config`)
         assert.equal(res.status, 200)
-        assert.deepEqual(Object.keys(await res.json()).sort(), ["sources", "pollInterval", "apis", "sqlTables", ...require("../utils/plugins").connectors().map(c => c.publicKey)].sort())
+        assert.deepEqual(Object.keys(await res.json()).sort(), ["sources", "pollInterval", "apis", "sqlTables", "plugins", ...require("../utils/plugins").connectors().map(c => c.publicKey)].sort())
     })
 
     test("POST /api/orion/subscribe without mapID: config.mapID", async () => {

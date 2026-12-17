@@ -109,21 +109,33 @@ function problemsOf(plugin, id) {
 }
 
 let loaded
-// The plugins loaded: [{ id, name, description, apiVersion, sqlClients, helpers }], by id
-function load(folder = FOLDER) {
+// The first line of an error, without the paths of this computer
+function shortError(error, folder) {
+    return String(error?.message ?? error).split("\n")[0].split(folder).join("plugins").split(path.resolve(folder, "..")).join(".")
+}
+
+// Every folder of plugins/: the plugins loaded and what happened to each folder ({ id, state, problems, plugin })
+function scan(folder = FOLDER) {
     const disabled = disabledIds()
     const plugins = []
+    const found = []
     const clients = new Map()
     const ids = fs.existsSync(folder) ? fs.readdirSync(folder, { withFileTypes: true }).filter(e => e.isDirectory()).map(e => e.name).sort() : []
     for (const id of ids) {
-        if (disabled.includes(id) || !fs.existsSync(path.join(folder, id, "index.js")))
+        if (!fs.existsSync(path.join(folder, id, "index.js")))
             continue
+        // turned off: not even required (it may be off because it does not work)
+        if (disabled.includes(id)) {
+            found.push({ id, state: "disabled", problems: [] })
+            continue
+        }
         let plugin
         try {
             plugin = require(path.join(folder, id))
         }
         catch (error) {
             warn(`plugin ${id} not loaded: ${error.message}`)
+            found.push({ id, state: "error", problems: [shortError(error, folder)] })
             continue
         }
         const problems = problemsOf(plugin, id)
@@ -133,20 +145,26 @@ function load(folder = FOLDER) {
             problems.push(`its databases ${taken.join(", ")} are given by ${taken.map(client => clients.get(client)).join(", ")}`)
         if (problems.length) {
             warn(`plugin ${id} not loaded: ${problems.join("; ")}`)
+            found.push({ id, state: "error", problems, plugin })
             continue
         }
         for (const client of given)
             clients.set(client, id)
         plugins.push(plugin)
+        found.push({ id, state: "loaded", problems: [], plugin })
     }
-    return plugins
+    return { plugins, found }
 }
 
-function plugins() {
+// The plugins loaded: [{ id, name, description, apiVersion, sqlClients, helpers }], by id
+const load = (folder = FOLDER) => scan(folder).plugins
+
+function scanned() {
     if (!loaded)
-        loaded = load()
+        loaded = scan()
     return loaded
 }
+const plugins = () => scanned().plugins
 
 // The databases of the SQL connector given by the plugins: { <client>: definition }
 function sqlClients() {
@@ -164,8 +182,35 @@ function connectors() {
 }
 const connectorOf = key => connectors().find(connector => connector.key === key)
 
-// The plugins as anyone may see them (no code): GET /api/config, the wizard
-const publicList = () => plugins().map(({ id, name, description, apiVersion, sqlClients: sql, tableClients: tables, connector }) =>
-    ({ id, name, description, apiVersion, sqlClients: Object.keys(sql || {}), tableClients: Object.keys(tables || {}), connector: connector?.key }))
+// An optional driver that cannot be found (installed by the guided setup or the SQL_DRIVERS build arg)
+function installed(driver) {
+    try {
+        require.resolve(driver)
+        return true
+    }
+    catch {
+        return false
+    }
+}
 
-module.exports = { API_VERSIONS, CORE_CONNECTORS, plugins, sqlClients, tableClients, connectors, connectorOf, publicList, load, problemsOf, reload: () => { loaded = undefined } }
+// Every plugin as anyone may see it (no code, no configuration), for GET /api/config and the Plugins page of the
+// frontend: { id, state (loaded, disabled: in config.plugins.disabled, error: not loaded), problems, name,
+// description, apiVersion, sqlClients, tableClients (their names), connector ({ key, publicKey }), missingDrivers }
+function inventory(found = scanned().found) {
+    return found.map(({ id, state, problems, plugin }) => {
+        const p = plugin && typeof plugin == "object" ? plugin : {}
+        const clients = { ...(p.sqlClients || {}), ...(p.tableClients || {}) }
+        return {
+            id, state, problems: [...problems],
+            ...(typeof p.name == "string" ? { name: p.name } : {}),
+            ...(typeof p.description == "string" ? { description: p.description } : {}),
+            ...(p.apiVersion !== undefined ? { apiVersion: p.apiVersion } : {}),
+            sqlClients: Object.keys(p.sqlClients && typeof p.sqlClients == "object" ? p.sqlClients : {}),
+            tableClients: Object.keys(p.tableClients && typeof p.tableClients == "object" ? p.tableClients : {}),
+            ...(typeof p.connector?.key == "string" ? { connector: { key: p.connector.key, ...(typeof p.connector.publicKey == "string" ? { publicKey: p.connector.publicKey } : {}) } } : {}),
+            missingDrivers: state == "loaded" ? [...new Set(Object.values(clients).filter(c => c?.optionalDriver && typeof c.driver == "string" && !installed(c.driver)).map(c => c.driver))] : []
+        }
+    })
+}
+
+module.exports = { API_VERSIONS, CORE_CONNECTORS, plugins, sqlClients, tableClients, connectors, connectorOf, inventory, load, scan, problemsOf, reload: () => { loaded = undefined } }

@@ -6,6 +6,8 @@ const { needs } = require("./helpers/plugins")
 const { publicConfig, safeUrl } = load("utils/publicConfig.js")
 
 const DAY = 24 * 3600 * 1000
+// the answer without its list of plugins (tested below, it depends on the plugins installed)
+const withoutPlugins = ({ plugins, ...rest }) => rest
 const cfg = {
     sourceConnectors: { minioConnector: false, orionConnector: true, apiConnector: true },
     apiConnectorConfig: {
@@ -41,7 +43,7 @@ const cfg = {
 
 describe("publicConfig", () => {
     test("the connectors, the poll interval and the APIs, nothing else", needs("cassandra", "redis", "mongodb", "elasticsearch", "kafka"), () => {
-        assert.deepEqual(publicConfig(cfg), {
+        assert.deepEqual(withoutPlugins(publicConfig(cfg)), {
             sources: { minio: false, orion: true, api: true, sql: false, cassandra: false, redis: false, mongodb: false, elasticsearch: false, kafka: false },
             pollInterval: DAY,
             apis: [
@@ -69,7 +71,14 @@ describe("publicConfig", () => {
     })
 
     test("no APIs, no connectors: empty, no error", needs("cassandra", "redis", "mongodb", "elasticsearch", "kafka"), () => {
-        assert.deepEqual(publicConfig({}), { sources: { minio: false, orion: false, api: false, sql: false, cassandra: false, redis: false, mongodb: false, elasticsearch: false, kafka: false }, pollInterval: null, apis: [], sqlTables: [], cassandraTables: [], redisSources: [], mongodbSources: [], elasticsearchIndices: [], kafkaTopics: [] })
+        assert.deepEqual(withoutPlugins(publicConfig({})), { sources: { minio: false, orion: false, api: false, sql: false, cassandra: false, redis: false, mongodb: false, elasticsearch: false, kafka: false }, pollInterval: null, apis: [], sqlTables: [], cassandraTables: [], redisSources: [], mongodbSources: [], elasticsearchIndices: [], kafkaTopics: [] })
+    })
+
+    test("the plugins: one per folder, with its state and what it gives, no code", () => {
+        const list = publicConfig({}).plugins
+        assert.ok(Array.isArray(list))
+        assert.deepEqual(list, JSON.parse(JSON.stringify(list)))
+        assert.ok(list.every(p => typeof p.id == "string" && ["loaded", "disabled", "error"].includes(p.state) && Array.isArray(p.problems)))
     })
 
     test("safeUrl: user and password dropped, credential-like params hidden, a broken url not shown", () => {

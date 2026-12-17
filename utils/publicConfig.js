@@ -2,7 +2,8 @@
 // and the APIs polled - name, url, method, paginated / batch, incremental with its start date and maxWindow - and the
 // poll interval; the tables of the sqlConnector - name, kind of database, source (host, port, database and table),
 // incremental -, of the cassandraConnector, the sources of the redisConnector and of the mongodbConnector, the indices
-// of the elasticsearchConnector, the topics of the kafkaConnector - name, source. Only the fields listed
+// of the elasticsearchConnector, the topics of the kafkaConnector - name, source; the plugins - loaded or not and why,
+// what they give (the Plugins page of the frontend). Only the fields listed
 // here: never headers, credentials, tokens, query params, bodies, connections or queries. In the urls the user and password are dropped and the values of the query params that look like
 // credentials are hidden.
 const config = require("../config")
@@ -79,7 +80,9 @@ function publicConfig(cfg = config) {
         sqlTables: listOf(cfg.sqlConnectorConfig?.tables).map(publicSqlTable),
         // the entries of the connectors of the plugins (cassandraTables, redisSources, ...): name, source, public extras
         ...Object.fromEntries(plugins.connectors().filter(connector => connector.publicKey).map(connector => [connector.publicKey,
-            listOf(cfg[connector.configKey]?.[connector.list]).map(entry => publicEntry(entry, connector.originOf, connector.publicExtra ? connector.publicExtra(entry) : {}))]))
+            listOf(cfg[connector.configKey]?.[connector.list]).map(entry => publicEntry(entry, connector.originOf, connector.publicExtra ? connector.publicExtra(entry) : {}))])),
+        // the plugins (plugins/<id>): loaded, turned off or not loaded and why, what they give (utils/plugins.js)
+        plugins: plugins.inventory()
     }
 }
 
